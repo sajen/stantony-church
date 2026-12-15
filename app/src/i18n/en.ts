@@ -4,6 +4,8 @@
 const en = {
   appName: 'St. Antony Church',
   welcome: 'Welcome to',
+  viewImage: 'View full image',
+  close: 'Close',
   tabs: { home: 'Home', prayer: 'Prayer', contact: 'Contact', about: 'About', today: 'Today' },
 
   // Home

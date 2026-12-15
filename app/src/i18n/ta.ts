@@ -5,6 +5,8 @@ import type { Strings } from './en';
 const ta: Strings = {
   appName: 'புனித அந்தோனியார் ஆலயம்',
   welcome: 'அன்புடன் வரவேற்கிறோம்',
+  viewImage: 'முழுப் படத்தைக் காண்க',
+  close: 'மூடு',
   tabs: { home: 'முகப்பு', prayer: 'செபம்', contact: 'தொடர்பு', about: 'அறிமுகம்', today: 'இன்று' },
 
   verseOfDay: 'இன்றைய இறைவார்த்தை',

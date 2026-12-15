@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlowCard } from '../components/GlowCard';
+import { TapImage } from '../components/TapImage';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { prayersIn, type PrayerGroup } from '../content/prayers';
@@ -50,7 +50,7 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
       {group === 'antony' && (
         <GlowCard style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 12, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 66, height: 84, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: C.gold, backgroundColor: C.card }}>
-            <Image source={IMG.antony} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
+            <TapImage source={IMG.antony} caption={t.antonyFull} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[{ fontSize: 17, lineHeight: 23, color: C.onDark }, serif(lang)]}>{t.antonyFull}</Text>

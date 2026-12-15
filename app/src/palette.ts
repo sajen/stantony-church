@@ -52,6 +52,7 @@ export const C = {
 
   // Overlays and shadows
   backdrop: 'rgba(30,16,8,0.55)',           // behind modals
+  viewerBackdrop: 'rgba(20,10,4,0.94)',     // behind the full-size picture pop-up
   scrim: '#1e1008',                         // photo gradients (opacity set on the gradient)
   tintLight: 'rgba(255,255,255,0.1)',       // lighter patch on brown
   tintDark: 'rgba(0,0,0,0.16)',             // darker patch on brown

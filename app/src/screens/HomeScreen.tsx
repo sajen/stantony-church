@@ -15,6 +15,7 @@ import { useChurchData } from '../firebase/ChurchDataProvider';
 import { useAuth } from '../firebase/AuthProvider';
 import { useStorageUrl } from '../firebase/useStorageUrl';
 import { pick } from '../i18n';
+import { TapImage } from '../components/TapImage';
 import { verseFor } from '../content/verses';
 import { IMG } from '../images';
 import type { Slide } from '../firebase/types';
@@ -46,7 +47,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
         <GlowCard radius={0} strength={0.28} style={{ paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: 74 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={s.avatarRing}>
-              <Image source={IMG.antonyIcon} style={{ width: 56, height: 56, borderRadius: 28 }} contentFit="cover" contentPosition="top" />
+              <TapImage source={IMG.antonyIcon} fullSource={IMG.antony} caption={t.antonyFull} style={{ width: 56, height: 56, borderRadius: 28 }} contentFit="cover" contentPosition="top" />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[{ fontSize: 12, color: C.goldLight }, sans(lang, 600)]}>{t.welcome}</Text>
@@ -78,7 +79,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
         {isAdmin && (
           <View style={s.admin}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Image source={priestUrl ? { uri: priestUrl } : IMG.priest} style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: C.goldLight }} contentFit="cover" />
+              <TapImage source={priestUrl ? { uri: priestUrl } : IMG.priest} caption={pick(config?.priest?.name, lang)} style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: C.goldLight }} contentFit="cover" />
               <View style={s.adminBadge}><Text style={[{ fontSize: 10.5, color: C.dark, letterSpacing: 1 }, latin(800)]}>{t.p.admin}</Text></View>
               <Text style={[{ fontSize: 16, color: C.onDark, flexShrink: 1 }, serif(lang)]}>{t.p.adminPanel}</Text>
             </View>
@@ -153,8 +154,14 @@ function SlideImage({ slide, index, width }: { slide: Slide; index: number; widt
   const { lang } = useSettings();
   const url = useStorageUrl(slide.imagePath);
   return (
-    <View style={{ width, height: 220 }}>
-      <Image source={url ? { uri: url } : IMG.slides[index % IMG.slides.length]} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+    <TapImage
+      source={url ? { uri: url } : IMG.slides[index % IMG.slides.length]}
+      caption={pick(slide.title, lang)}
+      containerStyle={{ width, height: 220 }}
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      transition={200}
+    >
       <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 1 1">
         <Defs>
           <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
@@ -168,7 +175,7 @@ function SlideImage({ slide, index, width }: { slide: Slide; index: number; widt
         <Text style={[{ fontSize: 18, lineHeight: 24, color: C.onDark }, serif(lang)]}>{pick(slide.title, lang)}</Text>
         <Text style={[{ fontSize: 12.5, color: C.onDarkSoft, marginTop: 2 }, sans(lang)]}>{pick(slide.subtitle, lang)}</Text>
       </View>
-    </View>
+    </TapImage>
   );
 }
 
