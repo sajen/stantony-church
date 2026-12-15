@@ -39,7 +39,7 @@ npx expo install --fix      # aligns every package with the Expo SDK version
 
 **Replace the placeholder photos** in `assets/images/` with the real ones, keeping the same file names:
 `antony-icon.jpg`, `antony.jpg`, `altar.jpg`, `priest.jpg`, `exterior.jpg`, `shrine.jpg`, `altar-wide.jpg`.
-The app icon (`assets/icon.png`) and splash (`assets/splash-icon.png`) are simple placeholders too; replace them with final artwork before publishing.
+The app icon (`assets/icon.png`, `adaptive-icon.png`) is cut from `antony.jpg`. The splash shows `antony.jpg` full size (`src/components/SplashOverlay.tsx`); the system splash before it is plain white. Photos behind the shared verse are listed in `SHARE_BACKGROUNDS` in `src/images.ts`.
 
 ## 3. Run on a phone
 
