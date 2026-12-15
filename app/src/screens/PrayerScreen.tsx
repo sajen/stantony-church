@@ -1,0 +1,88 @@
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GlowCard } from '../components/GlowCard';
+import { C, latin, sans, serif } from '../theme';
+import { useSettings } from '../state/SettingsProvider';
+import { prayersIn, type PrayerGroup } from '../content/prayers';
+import { IMG } from '../images';
+import type { TabScreenProps } from '../navigation/types';
+
+export default function PrayerScreen({ navigation, route }: TabScreenProps<'Prayer'>) {
+  const { t, lang } = useSettings();
+  const insets = useSafeAreaInsets();
+  const [group, setGroup] = useState<PrayerGroup>('catholic');
+
+  // "Novena" shortcut on Home opens the St. Antony list.
+  useEffect(() => {
+    if (route.params?.group) {
+      setGroup(route.params.group);
+      navigation.setParams({ group: undefined });
+    }
+  }, [route.params?.group]);
+
+  const list = prayersIn(group);
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
+      <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 12 }}>
+        <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.prayers}</Text>
+        <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.prayersSub}</Text>
+        <View style={s.segment}>
+          {([['catholic', t.catholic], ['antony', t.antony]] as const).map(([k, label]) => {
+            const on = group === k;
+            return (
+              <Pressable
+                key={k}
+                onPress={() => setGroup(k)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={[s.segBtn, on && s.segOn]}
+              >
+                <Text style={[{ fontSize: 13, color: on ? C.text : C.muted, textAlign: 'center' }, sans(lang, 700)]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {group === 'antony' && (
+        <GlowCard style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 12, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+          <View style={{ width: 66, height: 84, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: C.gold, backgroundColor: C.card }}>
+            <Image source={IMG.antony} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[{ fontSize: 17, lineHeight: 23, color: C.onDark }, serif(lang)]}>{t.antonyFull}</Text>
+            <Text style={[{ fontSize: 12.5, lineHeight: 19, color: C.goldText, marginTop: 4 }, sans(lang)]}>{t.antonyBlurb}</Text>
+          </View>
+        </GlowCard>
+      )}
+
+      <View style={{ paddingHorizontal: 16, paddingTop: 4, gap: 10 }}>
+        {list.map((p, i) => (
+          <Pressable
+            key={p.id}
+            onPress={() => navigation.navigate('Reader', { id: p.id })}
+            style={({ pressed }) => [s.item, pressed && { transform: [{ scale: 0.98 }] }]}
+          >
+            <View style={s.num}><Text style={[{ fontSize: 16, color: C.accent }, latin(700)]}>{i + 1}</Text></View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[{ fontSize: 15, color: C.text }, sans(lang, 700)]}>{p[lang][0]}</Text>
+              <Text numberOfLines={1} style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{p[lang][1][0]}</Text>
+            </View>
+            <Text style={{ color: C.faint, fontSize: 22 }}>›</Text>
+          </Pressable>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  segment: { marginTop: 16, flexDirection: 'row', backgroundColor: C.segment, borderRadius: 16, padding: 4, gap: 4 },
+  segBtn: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  segOn: { backgroundColor: C.card, elevation: 1, shadowColor: C.shadow, shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border, padding: 14, minHeight: 68 },
+  num: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }
+});

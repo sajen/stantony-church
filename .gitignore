@@ -1,0 +1,17 @@
+# Secrets: never commit
+service-account*.json
+*firebase-adminsdk*.json
+.env*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+
+node_modules/
+.DS_Store
+*.log
+.firebase/
+seed-images/
+.claude/settings.local.json

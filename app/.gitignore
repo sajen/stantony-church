@@ -1,0 +1,18 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env*
+npm-debug.*
+yarn-error.*
+.DS_Store
+
+# Firebase config files are not secret, but keep service-account keys out of git
+service-account*.json

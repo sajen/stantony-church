@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "173968813595",
+    "project_id": "antonychurch-tbm",
+    "storage_bucket": "antonychurch-tbm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:173968813595:android:8ad746a29fa13caf9992be",
+        "android_client_info": {
+          "package_name": "in.tbm.stantonychurch"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpQj6MMXBONfT3BSLxSjW8UtoKIyl1u9Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,82 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon } from '../components/Icon';
+import { Card, RoundButton, SectionTitle } from '../components/ui';
+import { C, sans, serif } from '../theme';
+import { useSettings } from '../state/SettingsProvider';
+import { useChurchData } from '../firebase/ChurchDataProvider';
+import { useStorageUrl } from '../firebase/useStorageUrl';
+import { fill, pick } from '../i18n';
+import { IMG } from '../images';
+import type { TabScreenProps } from '../navigation/types';
+
+export default function AboutScreen({ navigation }: TabScreenProps<'About'>) {
+  const { t, lang } = useSettings();
+  const insets = useSafeAreaInsets();
+  const { config, activities } = useChurchData();
+  const priest = config?.priest;
+  const priestUrl = useStorageUrl(priest?.photoPath);
+  const priestName = pick(priest?.name, lang);
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
+      <View style={{ height: 250 }}>
+        <Image source={IMG.altar} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '45%' }} />
+        <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 1 1">
+          <Defs>
+            <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={C.scrim} stopOpacity="0.35" />
+              <Stop offset="0.4" stopColor={C.scrim} stopOpacity="0" />
+              <Stop offset="1" stopColor={C.bg} stopOpacity="1" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="1" height="1" fill="url(#fade)" />
+        </Svg>
+        <View style={{ position: 'absolute', top: insets.top + 8, right: 16 }}>
+          <RoundButton label={t.settings} bg={C.bgTranslucent} onPress={() => navigation.navigate('Settings')}>
+            <Icon name="gear" size={22} color={C.accent} />
+          </RoundButton>
+        </View>
+      </View>
+
+      <View style={{ paddingHorizontal: 20, marginTop: -30 }}>
+        <Text style={[{ fontSize: 12, color: C.accent }, sans(lang, 800)]}>{t.est}</Text>
+        <Text style={[{ fontSize: 26, lineHeight: 33, color: C.text, marginTop: 2 }, serif(lang)]}>{t.history}</Text>
+        <Text style={[{ fontSize: 14, lineHeight: 24, color: C.textSoft, marginTop: 8 }, sans(lang)]}>{t.historyText}</Text>
+      </View>
+
+      {!!priestName && (
+        <Card style={{ marginHorizontal: 16, marginTop: 20, borderRadius: 22, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+          <View style={{ width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center' }}>
+            <Image source={priestUrl ? { uri: priestUrl } : IMG.priest} style={{ width: 78, height: 78, borderRadius: 39 }} contentFit="cover" />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[{ fontSize: 12, color: C.muted }, sans(lang, 800)]}>{t.priest}</Text>
+            <Text style={[{ fontSize: 18, lineHeight: 24, color: C.text, marginTop: 2 }, serif(lang)]}>{priestName}</Text>
+            {!!priest?.since && <Text style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{fill(t.since, { year: priest.since })}</Text>}
+          </View>
+        </Card>
+      )}
+
+      {activities.length > 0 && (
+        <View style={{ paddingHorizontal: 16, paddingTop: 22 }}>
+          <SectionTitle>{t.activities}</SectionTitle>
+          <View style={{ gap: 8 }}>
+            {activities.map((a) => (
+              <Card key={a.id} style={{ borderRadius: 16, paddingHorizontal: 16, paddingVertical: 13, flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+                <View style={{ width: 8, height: 8, backgroundColor: C.gold, transform: [{ rotate: '45deg' }], marginTop: 8 }} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[{ fontSize: 14.5, color: C.text }, sans(lang, 700)]}>{pick(a.title, lang)}</Text>
+                  <Text style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{pick(a.detail, lang)}</Text>
+                </View>
+              </Card>
+            ))}
+          </View>
+        </View>
+      )}
+    </ScrollView>
+  );
+}

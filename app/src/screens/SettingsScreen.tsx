@@ -1,0 +1,107 @@
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View, type LayoutChangeEvent } from 'react-native';
+import { TopBar, Card } from '../components/ui';
+import { C, latin, sans, serif } from '../theme';
+import { FONT_MAX, FONT_MIN, useSettings } from '../state/SettingsProvider';
+import { useToast } from '../state/ToastProvider';
+import { STRINGS, type Lang } from '../i18n';
+import { cancelDailyVerse, scheduleDailyVerse } from '../utils/notifications';
+
+export default function SettingsScreen() {
+  const { t, lang, font, notif, setLang, setFont, setNotif } = useSettings();
+  const toast = useToast();
+  const [trackW, setTrackW] = useState(1);
+
+  const chooseLang = (l: Lang) => { setLang(l); toast(STRINGS[l].langSet); };
+
+  const toggleNotif = async (on: boolean) => {
+    if (on) {
+      const ok = await scheduleDailyVerse(lang, true);
+      if (!ok) { toast(t.notifDenied); return; }
+      setNotif(true);
+      toast(t.notifOn);
+    } else {
+      await cancelDailyVerse();
+      setNotif(false);
+      toast(t.notifOff);
+    }
+  };
+
+  const pct = (font - FONT_MIN) / (FONT_MAX - FONT_MIN);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <TopBar title={t.settings} />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, gap: 14, paddingBottom: 30 }}>
+        <Card style={s.box}>
+          <Text style={[s.h, sans(lang, 800)]}>{t.language}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            {([['ta', 'தமிழ்', 'Tamil'], ['en', 'English', 'ஆங்கிலம்']] as const).map(([k, label, sub]) => {
+              const on = lang === k;
+              return (
+                <Pressable key={k} onPress={() => chooseLang(k)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                  style={[s.langBtn, on ? { backgroundColor: C.accent, borderColor: C.accent } : null]}>
+                  <Text style={[{ fontSize: 16, color: on ? C.onDark : C.text }, sans(k, 700)]}>{label}</Text>
+                  <Text style={[{ fontSize: 11, color: on ? C.onDark : C.text, opacity: 0.75 }, sans(k === 'ta' ? 'en' : 'ta', 600)]}>{sub}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+
+        <Card style={s.box}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={[s.h, sans(lang, 800)]}>{t.textSize}</Text>
+            <Text style={[{ fontSize: 12.5, color: C.muted }, latin(700)]}>{font}px</Text>
+          </View>
+          <View style={s.sample}>
+            <Text style={[{ fontSize: font, lineHeight: font * 1.6, color: C.text }, serif(lang, 600)]}>{t.sample}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Pressable onPress={() => setFont(font - 1)} style={s.sizeBtn} accessibilityLabel="Smaller text">
+              <Text style={[{ fontSize: 13, color: C.accent }, latin(700)]}>A−</Text>
+            </Pressable>
+            <Pressable
+              style={{ flex: 1, height: 44, justifyContent: 'center' }}
+              onLayout={(e: LayoutChangeEvent) => setTrackW(e.nativeEvent.layout.width)}
+              onPress={(e) => setFont(FONT_MIN + (e.nativeEvent.locationX / trackW) * (FONT_MAX - FONT_MIN))}
+              accessibilityRole="adjustable"
+              accessibilityValue={{ min: FONT_MIN, max: FONT_MAX, now: font }}
+            >
+              <View style={{ height: 4, borderRadius: 2, backgroundColor: C.soft }}>
+                <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: C.accent }} />
+              </View>
+              <View style={[s.knob, { left: `${pct * 100}%` }]} />
+            </Pressable>
+            <Pressable onPress={() => setFont(font + 1)} style={s.sizeBtn} accessibilityLabel="Larger text">
+              <Text style={[{ fontSize: 18, color: C.accent }, latin(700)]}>A+</Text>
+            </Pressable>
+          </View>
+        </Card>
+
+        <Card style={[s.box, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[s.h, { lineHeight: 20 }, sans(lang, 800)]}>{t.notif}</Text>
+            <Text style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{t.notifTime}</Text>
+          </View>
+          <Switch
+            value={notif}
+            onValueChange={toggleNotif}
+            trackColor={{ false: C.track, true: C.accent }}
+            thumbColor={C.card}
+            ios_backgroundColor={C.track}
+          />
+        </Card>
+      </ScrollView>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  box: { borderRadius: 20, padding: 16 },
+  h: { fontSize: 14.5, color: C.text },
+  langBtn: { flex: 1, minHeight: 56, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  sample: { marginVertical: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: C.bg, borderRadius: 12 },
+  sizeBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  knob: { position: 'absolute', width: 22, height: 22, borderRadius: 11, marginLeft: -11, backgroundColor: C.accent, borderWidth: 3, borderColor: C.card, elevation: 2, shadowColor: C.shadow, shadowOpacity: 0.2, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }
+});

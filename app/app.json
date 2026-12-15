@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "St. Antony Church",
+    "slug": "st-antony-church",
+    "scheme": "stantonychurch",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "backgroundColor": "#fbf6ee",
+    "ios": {
+      "bundleIdentifier": "in.tbm.stantonychurch",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "googleServicesFile": "./firebase-config/GoogleService-Info.plist",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryAddUsageDescription": "Save the verse of the day as an image to your photos."
+      }
+    },
+    "android": {
+      "package": "in.tbm.stantonychurch",
+      "versionCode": 1,
+      "googleServicesFile": "./firebase-config/google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-font",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 175,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#5a3825"
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Save the verse of the day as an image to your photos.",
+          "savePhotosPermission": "Save the verse of the day as an image to your photos.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": {
+      "eas": {}
+    }
+  }
+}

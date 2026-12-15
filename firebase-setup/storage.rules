@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// St. Antony Church App: Cloud Storage rules
+// Church images are public to read; only parish admins can upload or replace them.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null &&
+             firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function isImageUnder5MB() {
+      return request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    match /slides/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isImageUnder5MB();
+      allow delete: if isAdmin();
+    }
+
+    match /church/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isImageUnder5MB();
+      allow delete: if isAdmin();
+    }
+
+    // Everything else is closed
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

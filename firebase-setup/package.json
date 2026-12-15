@@ -1,0 +1,18 @@
+{
+  "name": "st-antony-church-firebase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firebase rules, indexes and seed data for the St. Antony Church app",
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "seed:dry": "node scripts/seed.js --project demo --admin-mobile 0000000000 --dry-run",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
+    "emulators": "firebase emulators:start"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
