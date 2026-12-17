@@ -110,9 +110,13 @@ const activities = [
 // (no time-zone shifts in date pickers); lastPaid is a Timestamp for sorting/filtering.
 const blankMember = {
   name: '', head: false, relation: '', gender: 'M', dob: '', baptism: '', communion: '',
-  confirmation: '', marital: 'S', marriage: '', education: '', profession: '', mobile: '', blood: ''
+  confirmation: '', marital: 'S', marriage: '', education: '', profession: '', mobile: '', blood: '',
+  feast: '',       // patron saint's day, 'MM-DD'
+  photoPath: '', photoAt: 0
 };
-const m = (o) => ({ ...blankMember, ...o });
+// id is the member's permanent key (their photo's file name), so it must not change.
+let memberNo = 0;
+const m = (o) => ({ id: `m${memberNo++}`, ...blankMember, ...o });
 
 const sampleFamily = {
   code: 'SAC-0142',
@@ -125,7 +129,7 @@ const sampleFamily = {
   members: [
     m({ name: 'John Arockiasamy', head: true, gender: 'M', dob: '1972-03-14', baptism: '1972-04-02', communion: '1980-05-11', confirmation: '1984-06-10', marital: 'M', marriage: '1998-01-25', education: 'B.Com', profession: 'Accountant', mobile: '9876543210', blood: 'B+' }),
     m({ name: 'Mary John', relation: 'Wife', gender: 'F', dob: '1976-08-20', baptism: '1976-09-12', communion: '1984-05-13', confirmation: '1988-06-12', marital: 'M', marriage: '1998-01-25', education: 'M.A., B.Ed', profession: 'Teacher', blood: 'O+' }),
-    m({ name: 'Antony Raj', relation: 'Son', gender: 'M', dob: '2000-11-05', baptism: '2000-12-03', communion: '2008-05-11', confirmation: '2012-06-17', education: 'B.E.', profession: 'Software Engineer', mobile: '9840011223', blood: 'B+' }),
+    m({ name: 'Antony Raj', relation: 'Son', gender: 'M', dob: '2000-11-05', baptism: '2000-12-03', communion: '2008-05-11', confirmation: '2012-06-17', education: 'B.E.', profession: 'Software Engineer', mobile: '9840011223', blood: 'B+', feast: '06-13' }),
     m({ name: 'Jesintha', relation: 'Daughter', gender: 'F', dob: '2006-02-18', baptism: '2006-03-19', communion: '2014-05-04', confirmation: '2018-06-10', education: 'B.Sc (2nd year)', profession: 'Student', blood: 'O+' })
   ]
 };

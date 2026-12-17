@@ -7,12 +7,18 @@
     "seed": "node scripts/seed.js",
     "seed:dry": "node scripts/seed.js --project demo --admin-mobile 0000000000 --dry-run",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
-    "emulators": "firebase emulators:start"
+    "emulators": "firebase emulators:start",
+    "deploy:functions": "firebase deploy --only functions",
+    "test:rules": "firebase emulators:exec --only auth,firestore,storage,functions --project demo-stantony \"node --test test/rules.test.mjs\""
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
   }
 }

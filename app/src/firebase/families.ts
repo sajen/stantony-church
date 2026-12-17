@@ -8,6 +8,8 @@ import {
   getFirestore, doc, getDoc, setDoc, serverTimestamp, Timestamp
 } from '@react-native-firebase/firestore';
 import { codeToEmail, digitsOnly, normalizeCode } from './authHelpers';
+import { getFunctions, httpsCallable } from '@react-native-firebase/functions';
+import { deletePhoto, familyPhotoPath, memberPhotoPath, uploadPhoto } from './photos';
 import { familyFromDoc, snapExists } from './fs';
 import type { Family, Member } from './types';
 import { emptyMember } from './types';
@@ -24,12 +26,21 @@ export type FamilyDraft = {
   amount: string;
   members: Member[];
   uid: string;
+  photoPath: string;
+  photoAt: number;
+  // Photo changes not saved yet, by member ID or FAMILY_PHOTO: a local file, or null to remove.
+  picked: Record<string, string | null>;
+  savedPhotos: string[]; // Storage paths the saved record uses
 };
+
+export const FAMILY_PHOTO = 'family';
+const FUNCTIONS_REGION = 'asia-south1'; // must match firebase-setup/functions/index.js
 
 export function newDraft(code: string): FamilyDraft {
   return {
     code: normalizeCode(code), name: '', mobile: '', password: '', anbiyam: '', address: '',
-    lastPaid: '', amount: '', members: [emptyMember({ head: true })], uid: ''
+    lastPaid: '', amount: '', members: [emptyMember({ head: true })], uid: '',
+    photoPath: '', photoAt: 0, picked: {}, savedPhotos: []
   };
 }
 
@@ -39,7 +50,9 @@ export function draftFromFamily(f: Family): FamilyDraft {
   return {
     code: f.code, name: f.name, mobile: f.mobile, password: '', anbiyam: f.anbiyam, address: f.address,
     lastPaid: ymd, amount: f.amount == null ? '' : String(f.amount),
-    members: f.members.map((m) => ({ ...m })), uid: f.uid
+    members: f.members.map((m) => ({ ...m })), uid: f.uid,
+    photoPath: f.photoPath, photoAt: f.photoAt, picked: {},
+    savedPhotos: [f.photoPath, ...f.members.map((m) => m.photoPath)].filter(Boolean)
   };
 }
 
@@ -69,7 +82,7 @@ async function secondaryApp(): Promise<ReactNativeFirebase.FirebaseApp> {
 }
 
 export class SaveError extends Error {
-  constructor(public key: 'errCodeTaken' | 'errSave') { super(key); }
+  constructor(public key: 'errCodeTaken' | 'errSave' | 'errPhoto' | 'errResetSetup') { super(key); }
 }
 
 /**
@@ -83,8 +96,13 @@ export async function saveFamily(draft: FamilyDraft, isNew: boolean, adminUid: s
 
   const lastPaid = draft.lastPaid ? Timestamp.fromDate(new Date(`${draft.lastPaid}T00:00:00`)) : null;
   const amount = draft.amount.trim() === '' ? null : Number(draft.amount);
+  const now = Date.now();
+  const photoFor = (key: string, path: string, current: { photoPath: string; photoAt: number }) =>
+    draft.picked[key] === undefined ? { photoPath: current.photoPath, photoAt: current.photoAt }
+      : draft.picked[key] ? { photoPath: path, photoAt: now } : { photoPath: '', photoAt: 0 };
   const members = draft.members.map((m) => ({
     ...m,
+    ...photoFor(m.id, memberPhotoPath(code, m.id), m),
     name: m.name.trim(),
     relation: m.head ? '' : m.relation.trim(),
     marriage: m.marital === 'S' ? '' : m.marriage,
@@ -99,13 +117,35 @@ export async function saveFamily(draft: FamilyDraft, isNew: boolean, adminUid: s
     lastPaid,
     amount: Number.isFinite(amount as number) ? amount : null,
     members,
+    ...photoFor(FAMILY_PHOTO, familyPhotoPath(code), draft),
     updatedAt: serverTimestamp(),
     updatedBy: adminUid
   };
 
+  const uploadPicked = async () => {
+    const jobs: Promise<void>[] = [];
+    const family = draft.picked[FAMILY_PHOTO];
+    if (family) jobs.push(uploadPhoto(familyPhotoPath(code), family));
+    for (const m of members) {
+      const file = draft.picked[m.id];
+      if (file) jobs.push(uploadPhoto(memberPhotoPath(code, m.id), file));
+    }
+    try { await Promise.all(jobs); } catch (e) {
+      console.warn('[photos] upload', (e as Error)?.message);
+      throw new SaveError('errPhoto');
+    }
+  };
+  // Files the record no longer uses (photo removed, or the member was).
+  const deleteUnused = () => {
+    const used = new Set([base.photoPath, ...members.map((m) => m.photoPath)]);
+    draft.savedPhotos.filter((p) => !used.has(p)).forEach((p) => { deletePhoto(p); });
+  };
+
   if (!isNew) {
     if (!draft.uid) throw new SaveError('errSave');
+    await uploadPicked();
     await setDoc(ref, { ...base, uid: draft.uid }, { merge: true });
+    deleteUnused();
     return code;
   }
 
@@ -123,13 +163,26 @@ export async function saveFamily(draft: FamilyDraft, isNew: boolean, adminUid: s
   }
 
   try {
+    await uploadPicked();
     await setDoc(ref, { ...base, uid, createdAt: serverTimestamp() });
   } catch (e) {
     // Don't leave a login without a record.
     try { await created?.delete(); } catch {}
-    throw new SaveError('errSave');
+    throw e instanceof SaveError ? e : new SaveError('errSave');
   } finally {
     try { await signOut(auth2); } catch {}
   }
   return code;
+}
+
+/** Admin: set a new family password (Cloud Function). Every phone of that family signs out. */
+export async function resetFamilyPassword(code: string, password: string): Promise<void> {
+  try {
+    const call = httpsCallable(getFunctions(getApp(), FUNCTIONS_REGION), 'resetFamilyPassword', { timeout: 30000 });
+    await call({ code: normalizeCode(code), password });
+  } catch (e) {
+    const c = (e as { code?: string })?.code || '';
+    console.warn('[reset]', c, (e as Error)?.message);
+    throw new SaveError(c.includes('not-found') || c.includes('failed-precondition') ? 'errResetSetup' : 'errSave');
+  }
 }

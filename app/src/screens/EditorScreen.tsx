@@ -1,19 +1,24 @@
 // Admin: create or edit a family and its members.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import { TopBar } from '../components/ui';
 import { Chips, DateField, ErrorBox, Field } from '../components/formFields';
+import { PhotoField } from '../components/FamilyPhoto';
+import { PASSWORD_MAX, PASSWORD_MIN, PasswordReset } from '../components/PasswordReset';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { useToast } from '../state/ToastProvider';
 import { useAuth } from '../firebase/AuthProvider';
 import { digitsOnly } from '../firebase/authHelpers';
-import { draftFromFamily, fetchFamily, newDraft, saveFamily, SaveError, type FamilyDraft } from '../firebase/families';
+import { loadDefaultPassword } from '../firebase/session';
+import { draftFromFamily, FAMILY_PHOTO, fetchFamily, newDraft, saveFamily, SaveError, type FamilyDraft } from '../firebase/families';
 import { emptyMember, type Gender, type Marital, type Member } from '../firebase/types';
-import { fmtYmd } from '../utils/dates';
+import { fmtDayMonth, fmtYmd } from '../utils/dates';
 import type { RootScreenProps } from '../navigation/types';
 
 export default function EditorScreen({ navigation, route }: RootScreenProps<'Editor'>) {
+  usePreventScreenCapture('editor');   // family photos and personal details
   const { t, lang } = useSettings();
   const P = t.p, F = P.f;
   const toast = useToast();
@@ -27,7 +32,10 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (isNew) return;
+    if (isNew) {
+      loadDefaultPassword().then((p) => { if (p) setDraft((d) => (d && !d.password ? { ...d, password: p } : d)); });
+      return;
+    }
     fetchFamily(code)
       .then((f) => (f ? setDraft(draftFromFamily(f)) : setErr(P.notFound)))
       .catch(() => setErr(t.error));
@@ -39,6 +47,9 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
   const setMem = (i: number, patch: Partial<Member>) =>
     setDraft((d) => (d ? { ...d, members: d.members.map((m, j) => (j === i ? { ...m, ...patch } : m)) } : d));
 
+  const setPhoto = (key: string, uri: string | null) =>
+    setDraft((d) => (d ? { ...d, picked: { ...d.picked, [key]: uri } } : d));
+
   const fail = (msg: string, memberIdx?: number) => {
     setErr(msg);
     if (memberIdx != null) setOpenIdx(memberIdx);
@@ -49,7 +60,7 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
     if (!draft || saving || !uid) return;
     if (!draft.code || !draft.name.trim() || !draft.mobile.trim()) return fail(P.errFamily);
     if (digitsOnly(draft.mobile).length !== 10) return fail(P.errMobile);
-    if (isNew && draft.password.length < 8) return fail(P.errPassword);
+    if (isNew && draft.password.length < PASSWORD_MIN) return fail(P.errPassword);
     const bad = draft.members.findIndex((m) => !m.name.trim());
     if (bad > -1) return fail(P.errName, bad);
 
@@ -84,11 +95,12 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
           <View style={s.box}>
             <Text style={[{ fontSize: 16, color: C.accent }, serif(lang)]}>{P.familyDetails}</Text>
             <Field label={P.familyCode} value={draft.code} readOnly />
+            <PhotoField label={P.familyPhoto} aspect={[4, 3]} path={draft.photoPath} version={draft.photoAt} picked={draft.picked[FAMILY_PHOTO]} onChange={(u) => setPhoto(FAMILY_PHOTO, u)} />
             <Field label={P.familyName} value={draft.name} onChangeText={(v) => setFam('name', v)} autoCapitalize="words" />
             <Field label={P.mobile} value={draft.mobile} onChangeText={(v) => setFam('mobile', v)} keyboardType="phone-pad" maxLength={15} />
             {isNew
-              ? <Field label={P.initPass} value={draft.password} onChangeText={(v) => setFam('password', v)} autoCapitalize="none" />
-              : <Text style={[{ fontSize: 12, lineHeight: 18, color: C.muted }, sans(lang)]}>{P.passwordNote}</Text>}
+              ? <Field label={P.initPass} value={draft.password} onChangeText={(v) => setFam('password', v)} autoCapitalize="none" maxLength={PASSWORD_MAX} />
+              : null}
             <Field label={P.anbiyam} value={draft.anbiyam} onChangeText={(v) => setFam('anbiyam', v)} autoCapitalize="words" />
             <Field label={P.address} value={draft.address} onChangeText={(v) => setFam('address', v)} />
             <DateField label={P.lastPaid} value={draft.lastPaid} onChange={(v) => setFam('lastPaid', v)} />
@@ -99,7 +111,7 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
             const open = openIdx === i;
             const summary = [m.head ? P.head : m.relation, m.gender === 'F' ? P.female : P.male, m.dob ? fmtYmd(m.dob, t) : ''].filter(Boolean).join(' · ');
             return (
-              <View key={i} style={[s.box, { padding: 0, gap: 0, overflow: 'hidden' }]}>
+              <View key={m.id} style={[s.box, { padding: 0, gap: 0, overflow: 'hidden' }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingLeft: 8, paddingRight: 12 }}>
                   <Pressable onPress={() => setOpenIdx(open ? -1 : i)} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 4, minHeight: 48 }}>
                     <View style={s.num}><Text style={[{ fontSize: 13, color: C.onDark }, latin(800)]}>{i + 1}</Text></View>
@@ -120,6 +132,7 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
                 </View>
                 {open && (
                   <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 18, gap: 14, borderTopWidth: 1, borderTopColor: C.divider }}>
+                    <PhotoField label={P.memberPhoto} aspect={[1, 1]} path={m.photoPath} version={m.photoAt} picked={draft.picked[m.id]} onChange={(u) => setPhoto(m.id, u)} />
                     <Field label={F.name} value={m.name} onChangeText={(v) => setMem(i, { name: v })} autoCapitalize="words" />
                     <Chips<boolean> label={F.head} value={m.head} onChange={(v) => setMem(i, { head: v })} options={[[true, P.yes], [false, P.no]]} />
                     {!m.head && <Field label={F.relation} value={m.relation} onChangeText={(v) => setMem(i, { relation: v })} autoCapitalize="words" />}
@@ -134,6 +147,7 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
                     <Field label={F.profession} value={m.profession} onChangeText={(v) => setMem(i, { profession: v })} />
                     <Field label={F.mobile} value={m.mobile} onChangeText={(v) => setMem(i, { mobile: v })} keyboardType="phone-pad" maxLength={15} />
                     <Field label={F.blood} value={m.blood} onChangeText={(v) => setMem(i, { blood: v.toUpperCase() })} autoCapitalize="characters" maxLength={4} />
+                    <DateField label={F.feast} value={m.feast ? `2024-${m.feast}` : ''} onChange={(v) => setMem(i, { feast: v.slice(5) })} format={(v, str) => fmtDayMonth(v.slice(5), str)} />
                   </View>
                 )}
               </View>
@@ -154,6 +168,8 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
           <Pressable onPress={save} disabled={saving} style={s.saveBottom}>
             {saving ? <ActivityIndicator color={C.onDark} /> : <Text style={[{ fontSize: 15, color: C.onDark }, sans(lang, 800)]}>{P.save}</Text>}
           </Pressable>
+
+          {!isNew && <PasswordReset code={draft.code} />}
         </ScrollView>
       )}
     </KeyboardAvoidingView>

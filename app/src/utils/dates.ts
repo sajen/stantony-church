@@ -9,6 +9,12 @@ export function fmtYmd(ymd: string, t: Strings): string {
   return `${d} ${t.months[m - 1]} ${y}`;
 }
 
+/** '06-13' → '13 June'. */
+export function fmtDayMonth(md: string, t: Strings): string {
+  const [m, d] = md.split('-').map(Number);
+  return m && d ? `${d} ${t.months[m - 1]}` : '';
+}
+
 export function fmtDate(date: Date | null, t: Strings): string {
   if (!date) return '';
   return `${date.getDate()} ${t.months[date.getMonth()]} ${date.getFullYear()}`;

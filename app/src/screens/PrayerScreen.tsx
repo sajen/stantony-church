@@ -50,7 +50,7 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
       {group === 'antony' && (
         <GlowCard style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 12, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 66, height: 84, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: C.gold, backgroundColor: C.card }}>
-            <TapImage source={IMG.antony} caption={t.antonyFull} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
+            <TapImage source={IMG.antony} downloadable caption={t.antonyFull} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[{ fontSize: 17, lineHeight: 23, color: C.onDark }, serif(lang)]}>{t.antonyFull}</Text>

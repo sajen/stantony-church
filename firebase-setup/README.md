@@ -51,6 +51,12 @@ npm run deploy:rules
 ```
 On the first Storage deploy the CLI asks to let Storage rules read Firestore (used to check who is an admin). Answer **Yes**.
 
+Deploy the password-reset function (Blaze plan) with `npm run deploy:functions`. When deploying the Storage rules, answer **yes** if the CLI asks to let Storage read Firestore: the family photo rules need it. `npm run test:rules` tests the rules and the function locally (Java 21+).
+
+**Analytics:** Firebase console → Project settings → Integrations → Google Analytics → Enable. Then download both app config files again into `app/firebase-config/`.
+
+**Event pictures:** upload to Storage under `events/` and set `imagePath` (e.g. `events/feast.jpg`) on the event document.
+
 ## 6. Load the data
 
 1. Project settings → **Service accounts** → **Generate new private key**. Save it as `service-account.json` in this folder. **Never commit or share this file.** It has full access to the project.
@@ -102,7 +108,9 @@ await firestore().doc(`families/${code}`).set({ ...family, uid: user.uid });
 
 **Adding another admin later:** create the user in Authentication → Users (email `admin2@family.stantonychurch.app`), copy its UID, then in Firestore add document `admins/<UID>` with `code`, `name`, `mobile`.
 
-**Resetting a family password:** Authentication → Users → find `<code>@family.stantonychurch.app` → ⋮ → Reset password isn't usable (fake email), so delete and re-create the user with a new password, then update `uid` in `families/<code>`. An in-app "reset password" for admins can be added later with Cloud Functions if this becomes frequent.
+**Any member can log in** with the family code, the family password and the mobile in their own member record. Each member has one active phone: `families/{CODE}/sessions/{mobile}`.
+
+**Resetting a family password:** in the app, as admin: open the family → edit → **Reset password**. This calls the `resetFamilyPassword` Cloud Function (`functions/index.js`), which checks that the caller is an admin, changes the password in Firebase Auth and signs out all the family's phones. Passwords are never stored in Firestore.
 
 ## 8. Test with the emulator (optional, recommended before launch)
 

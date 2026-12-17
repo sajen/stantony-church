@@ -10,20 +10,51 @@ import { NotoSerifTamil_600SemiBold, NotoSerifTamil_700Bold } from '@expo-google
 import { SettingsProvider, useSettings } from './src/state/SettingsProvider';
 import { ToastProvider } from './src/state/ToastProvider';
 import { ChurchDataProvider } from './src/firebase/ChurchDataProvider';
-import { AuthProvider } from './src/firebase/AuthProvider';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthProvider, useAuth } from './src/firebase/AuthProvider';
 import SplashOverlay from './src/components/SplashOverlay';
 import RootNavigator from './src/navigation/RootNavigator';
-import { scheduleDailyVerse } from './src/utils/notifications';
+import { cancelWishes, scheduleDailyVerse, scheduleWishes } from './src/utils/notifications';
+import { setAnalyticsLanguage } from './src/utils/analytics';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-/** Keeps the next 30 days of 6:00 AM verse notifications scheduled, in the chosen language. */
+const ASKED_KEY = 'stantony-notif-asked';
+
+/**
+ * Keeps the 7:00 AM verses (next 30 days) and the signed-in member's greetings scheduled,
+ * in the chosen language. Asks for permission once, on the first start.
+ */
 function NotificationSync() {
-  const { ready, notif, lang } = useSettings();
+  const { notif, lang } = useSettings();
+  const { status, member } = useAuth();
+  const [asked, setAsked] = useState(false);
+
   useEffect(() => {
-    if (!ready || !notif) return;
-    scheduleDailyVerse(lang, false).catch((e) => console.warn('[notif]', e?.message));
-  }, [ready, notif, lang]);
+    setAnalyticsLanguage(lang);
+    (async () => {
+      try {
+        if (notif) {
+          const first = !(await AsyncStorage.getItem(ASKED_KEY));
+          await scheduleDailyVerse(lang, first);
+          if (first) await AsyncStorage.setItem(ASKED_KEY, '1');
+        }
+      } catch (e) { console.warn('[notif]', (e as Error)?.message); }
+      setAsked(true);
+    })();
+  }, [notif, lang]);
+
+  // Only the details the greetings use, so other edits to the record don't reschedule them.
+  const wishKey = member ? [member.name, member.dob, member.marital, member.marriage, member.feast].join('|') : '';
+  useEffect(() => {
+    const onErr = (e: Error) => console.warn('[wishes]', e?.message);
+    if (status === 'family') {
+      if (asked && member) scheduleWishes(member, lang).catch(onErr);
+    } else if (status !== 'loading') {
+      cancelWishes().catch(onErr);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, wishKey, lang, asked]);
   return null;
 }
 
@@ -41,7 +72,7 @@ function Root() {
 
   return (
     <>
-      {appReady && <NotificationSync />}
+      {appReady && splashDone && <NotificationSync />}
       {appReady && <RootNavigator />}
       {!splashDone && <SplashOverlay appReady={appReady} onDone={() => setSplashDone(true)} />}
     </>

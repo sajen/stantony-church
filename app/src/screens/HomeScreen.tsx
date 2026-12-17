@@ -47,7 +47,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
         <GlowCard radius={0} strength={0.28} style={{ paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: 74 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={s.avatarRing}>
-              <TapImage source={IMG.antonyIcon} fullSource={IMG.antony} caption={t.antonyFull} style={{ width: 56, height: 56, borderRadius: 28 }} contentFit="cover" contentPosition="top" />
+              <TapImage source={IMG.antonyIcon} fullSource={IMG.antony} downloadable caption={t.antonyFull} style={{ width: 56, height: 56, borderRadius: 28 }} contentFit="cover" contentPosition="top" />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[{ fontSize: 12, color: C.goldLight }, sans(lang, 600)]}>{t.welcome}</Text>
@@ -139,6 +139,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
                   <Text style={[{ fontSize: 14, lineHeight: 19, color: C.text }, sans(lang, 700)]}>{pick(e.title, lang)}</Text>
                   <Text style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{pick(e.detail, lang)}</Text>
                 </View>
+                {!!e.imagePath && <EventImage path={e.imagePath} caption={pick(e.title, lang)} />}
               </View>
             ))}
           </View>
@@ -150,6 +151,12 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   );
 }
 
+function EventImage({ path, caption }: { path: string; caption: string }) {
+  const url = useStorageUrl(path);
+  if (!url) return null;
+  return <TapImage source={{ uri: url }} downloadable caption={caption} style={{ width: 54, height: 54, borderRadius: 12 }} contentFit="cover" />;
+}
+
 function SlideImage({ slide, index, width }: { slide: Slide; index: number; width: number }) {
   const { lang } = useSettings();
   const url = useStorageUrl(slide.imagePath);
@@ -157,6 +164,7 @@ function SlideImage({ slide, index, width }: { slide: Slide; index: number; widt
     <TapImage
       source={url ? { uri: url } : IMG.slides[index % IMG.slides.length]}
       caption={pick(slide.title, lang)}
+      downloadable
       containerStyle={{ width, height: 220 }}
       style={StyleSheet.absoluteFill}
       contentFit="cover"

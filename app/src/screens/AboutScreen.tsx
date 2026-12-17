@@ -24,7 +24,7 @@ export default function AboutScreen({ navigation }: TabScreenProps<'About'>) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
       <View style={{ height: 250 }}>
-        <TapImage source={IMG.altar} containerStyle={StyleSheet.absoluteFill} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '45%' }}>
+        <TapImage source={IMG.altar} downloadable containerStyle={StyleSheet.absoluteFill} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '45%' }}>
           <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 1 1">
             <Defs>
               <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">

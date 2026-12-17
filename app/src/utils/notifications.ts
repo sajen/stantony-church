@@ -1,12 +1,22 @@
-// Daily verse at 6:00 AM, scheduled on the phone (no server).
-// We schedule the next 30 days, each with that day's verse, and refresh on every app start.
-// (iOS allows 64 pending notifications, so 30 is safe.)
+// Notifications scheduled on the phone (no server):
+// - Daily verse at 7:00 AM for everyone, unless turned off in Settings. The next 30 days are
+//   scheduled, each with that day's verse, and refreshed on every app start.
+// - Greetings at 8:00 AM for the signed-in member: birthday, wedding day, their own feast day
+//   and the church feasts. Removed on sign-out.
+// (iOS allows 64 pending notifications: 30 verses + at most 13 greetings is safe.)
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { STRINGS, type Lang } from '../i18n';
+import { STRINGS, fill, type Lang } from '../i18n';
 import { verseFor } from '../content/verses';
+import { FEASTS } from '../content/feasts';
+import { ymdToDate } from './dates';
+import type { Member } from '../firebase/types';
 
-const CHANNEL = 'daily-verse';
+const VERSE_CHANNEL = 'daily-verse';
+const WISH_CHANNEL = 'greetings';
+const WISH = 'wish-';              // ID prefix; every other scheduled notification is a verse
+const VERSE_HOUR = 7;
+const WISH_HOUR = 8;
 const DAYS_AHEAD = 30;
 
 Notifications.setNotificationHandler({
@@ -18,6 +28,14 @@ Notifications.setNotificationHandler({
   })
 });
 
+// One change at a time, so a quick sign-in / sign-out or language switch can't interleave.
+let queue: Promise<unknown> = Promise.resolve();
+function inOrder<T>(job: () => Promise<T>): Promise<T> {
+  const run = queue.then(job, job);
+  queue = run.catch(() => {});
+  return run;
+}
+
 export async function ensurePermission(ask: boolean): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
@@ -26,32 +44,71 @@ export async function ensurePermission(ask: boolean): Promise<boolean> {
   return res.granted;
 }
 
-export async function cancelDailyVerse() {
-  await Notifications.cancelAllScheduledNotificationsAsync();
+async function cancelWhere(match: (id: string) => boolean) {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(all.filter((n) => match(n.identifier)).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
+}
+const isWish = (id: string) => id.startsWith(WISH);
+
+async function channel(id: string, name: string) {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(id, { name, importance: Notifications.AndroidImportance.DEFAULT });
 }
 
-export async function scheduleDailyVerse(lang: Lang, askPermission = false): Promise<boolean> {
-  const ok = await ensurePermission(askPermission);
-  if (!ok) return false;
+const schedule = (identifier: string, channelId: string, date: Date, title: string, body: string) =>
+  Notifications.scheduleNotificationAsync({
+    identifier,
+    content: { title, body },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId }
+  });
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL, {
-      name: 'Daily verse',
-      importance: Notifications.AndroidImportance.DEFAULT
-    });
-  }
+export const cancelDailyVerse = () => inOrder(() => cancelWhere((id) => !isWish(id)));
 
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  const t = STRINGS[lang];
+export const scheduleDailyVerse = (lang: Lang, askPermission = false) => inOrder(async () => {
+  if (!(await ensurePermission(askPermission))) return false;
+  await channel(VERSE_CHANNEL, 'Daily verse');
+  await cancelWhere((id) => !isWish(id));
   const now = new Date();
   for (let i = 0; i < DAYS_AHEAD; i++) {
-    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 6, 0, 0);
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, VERSE_HOUR, 0, 0);
     if (at <= now) continue;
     const v = verseFor(at, lang);
-    await Notifications.scheduleNotificationAsync({
-      content: { title: t.verseOfDay, body: `${v.text} — ${v.ref}` },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL }
-    });
+    await schedule(`verse-${i}`, VERSE_CHANNEL, at, STRINGS[lang].verseOfDay, `${v.text} — ${v.ref}`);
   }
   return true;
+});
+
+export const cancelWishes = () => inOrder(() => cancelWhere(isWish));
+
+/** Next time this falls at 8 AM. 29 February is kept on 28 February in other years. */
+function nextOn(dateIn: (year: number) => Date): Date {
+  const now = new Date();
+  const at = (year: number) => { const d = dateIn(year); d.setHours(WISH_HOUR, 0, 0, 0); return d; };
+  const thisYear = at(now.getFullYear());
+  return thisYear > now ? thisYear : at(now.getFullYear() + 1);
 }
+function yearly(month: number, day: number) {
+  return (year: number) => {
+    const d = new Date(year, month, day);
+    return d.getMonth() === month ? d : new Date(year, month + 1, 0);
+  };
+}
+
+export const scheduleWishes = (member: Member, lang: Lang) => inOrder(async () => {
+  await cancelWhere(isWish);
+  if (!(await ensurePermission(false))) return false;
+  const w = STRINGS[lang].wishes;
+  await channel(WISH_CHANNEL, 'Greetings');
+
+  const own = async (id: string, date: Date | null, title: string, body: string) => {
+    if (!date) return;
+    await schedule(`${WISH}${id}`, WISH_CHANNEL, nextOn(yearly(date.getMonth(), date.getDate())), fill(title, { name: member.name }), body);
+  };
+  await own('birthday', ymdToDate(member.dob), w.birthday, w.birthdayText);
+  if (member.marital === 'M') await own('marriage', ymdToDate(member.marriage), w.marriage, w.marriageText);
+  await own('feast', member.feast ? ymdToDate(`2024-${member.feast}`) : null, w.feast, w.feastText);
+  for (const f of FEASTS) {
+    await schedule(`${WISH}church-${f.id}`, WISH_CHANNEL, nextOn(f.on), f.title[lang], f.text[lang]);
+  }
+  return true;
+});

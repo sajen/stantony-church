@@ -54,6 +54,23 @@ service cloud.firestore {
                      (signedIn() && resource.data.uid == request.auth.uid);
       allow create, update: if isAdmin() && validFamily(code);
       allow delete: if isAdmin();
+
+      // One document per signed-in member (ID = last 10 digits of their mobile) holding the
+      // phone that is signed in. A login on another phone overwrites it; a password reset
+      // (Cloud Function) deletes it. Either way the old phone notices and signs out.
+      match /sessions/{mobile} {
+        function ownFamily() {
+          return signedIn() &&
+                 get(/databases/$(database)/documents/families/$(code)).data.uid == request.auth.uid;
+        }
+        allow get, delete: if ownFamily();
+        allow create, update: if ownFamily()
+            && mobile.matches('[0-9]{10}')
+            && request.resource.data.keys().hasOnly(['device', 'at'])
+            && request.resource.data.device is string
+            && request.resource.data.device.size() <= 64
+            && request.resource.data.at == request.time;
+      }
     }
 
     // ---------- Admin list ----------

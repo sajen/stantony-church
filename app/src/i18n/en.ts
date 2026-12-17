@@ -6,6 +6,7 @@ const en = {
   welcome: 'Welcome to',
   viewImage: 'View full image',
   close: 'Close',
+  download: 'Download image',
   tabs: { home: 'Home', prayer: 'Prayer', contact: 'Contact', about: 'About', today: 'Today' },
 
   // Home
@@ -67,7 +68,7 @@ const en = {
   textSize: 'Text size',
   sample: 'Hail Mary, full of grace, the Lord is with thee.',
   notif: 'Daily verse notification',
-  notifTime: 'Every day at 6:00 AM',
+  notifTime: 'Every day at 7:00 AM',
   notifOn: 'Notification on',
   notifOff: 'Notification off',
   notifDenied: 'Please allow notifications in your phone settings',
@@ -91,10 +92,20 @@ const en = {
   monthsShort: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
 
   // Family profile & admin
+  // Greetings (notifications for the signed-in member)
+  wishes: {
+    birthday: 'Happy Birthday, {name}!',
+    birthdayText: 'May God bless you today and always. With prayers from St. Antony Church.',
+    marriage: 'Happy Wedding Anniversary, {name}!',
+    marriageText: 'May the Lord bless your marriage and your family. With prayers from St. Antony Church.',
+    feast: 'Happy Feast Day, {name}!',
+    feastText: 'May your patron saint pray for you. With greetings from St. Antony Church.'
+  },
+
   p: {
     profile: 'Family Profile',
     login: 'Family Login',
-    loginSub: 'Enter your family code, mobile number and the password given by the parish office.',
+    loginSub: 'Enter your family code, your own mobile number and the family password given by the parish office.',
     familyCode: 'Family code',
     mobile: 'Mobile number',
     password: 'Password',
@@ -143,7 +154,21 @@ const en = {
     errName: 'Every member needs a name',
     errCodeTaken: 'A login already exists for this family code. Contact the developer to reset it.',
     errSave: 'Could not save. Check your connection and try again.',
-    passwordNote: 'To change this family’s password, delete and re-create its login in the Firebase console (see README).',
+    familyPhoto: 'Family photo (optional)',
+    memberPhoto: 'Photo (optional)',
+    takePhoto: 'Take photo',
+    choosePhoto: 'Choose photo',
+    removePhoto: 'Remove photo',
+    removePhotoAsk: 'The photo will be deleted when you save.',
+    cameraDenied: 'Allow camera access in phone settings',
+    errPhoto: 'Could not upload the photo. Check your connection and try again.',
+    resetPass: 'Reset password',
+    resetNote: 'Sets a new password for the whole family. Everyone signed in to this family will have to sign in again.',
+    resetAsk: 'Set this new password for {code}? All its phones will be signed out.',
+    newPass: 'New password',
+    rememberPass: 'Use as the default password on this phone?',
+    resetDone: 'Password changed',
+    errResetSetup: 'This family’s login was not found. Contact the developer.',
     admin: 'Admin',
     head: 'Head of family',
     age: 'yrs',
@@ -172,7 +197,8 @@ const en = {
       education: 'Education / Study',
       profession: 'Profession',
       mobile: 'Mobile',
-      blood: 'Blood group'
+      blood: 'Blood group',
+      feast: 'Feast day (patron saint)'
     }
   }
 };

@@ -54,7 +54,7 @@ export function ChurchDataProvider({ children }: { children: React.ReactNode }) 
         (qs) => {
           setEvents(qs.docs.map((d) => {
             const x = d.data();
-            return { id: d.id, title: x.title, detail: x.detail, active: !!x.active, date: toDate(x.date) || new Date() };
+            return { id: d.id, title: x.title, detail: x.detail, active: !!x.active, imagePath: x.imagePath, date: toDate(x.date) || new Date() };
           }));
           done('events');
         }, onErr('events')),

@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Platform, Text, View } from 'react-native';
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon, type IconName } from '../components/Icon';
 import { C, sans } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
+import { trackScreen } from '../utils/analytics';
 import type { RootStackParamList, TabParamList } from './types';
 
 import HomeScreen from '../screens/HomeScreen';
@@ -73,8 +74,16 @@ function Tabs() {
 const navTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: C.bg, primary: C.accent, card: C.bg, text: C.text, border: C.border } };
 
 export default function RootNavigator() {
+  const nav = useNavigationContainerRef();
+  const last = useRef<string | undefined>(undefined);
+  // Google Analytics screen_view: route name only, never its parameters (they hold family codes).
+  const onScreen = () => {
+    const name = nav.getCurrentRoute()?.name;
+    if (name && name !== last.current) trackScreen(name);
+    last.current = name;
+  };
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={nav} theme={navTheme} onReady={onScreen} onStateChange={onScreen}>
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="Reader" component={ReaderScreen} />

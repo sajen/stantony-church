@@ -9,6 +9,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { SHARE_BACKGROUNDS, randomShareBackground } from '../images';
+import { track } from '../utils/analytics';
 import { useToast } from '../state/ToastProvider';
 
 export function ShareVerseModal({ visible, onClose, verse }: { visible: boolean; onClose: () => void; verse: { text: string; ref: string } }) {
@@ -35,6 +36,7 @@ export function ShareVerseModal({ visible, onClose, verse }: { visible: boolean;
     try {
       const uri = await capture();
       await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: t.shareVerse, UTI: 'public.png' });
+      track('verse_share');
       onClose();
     } catch (e) {
       console.warn('[share]', (e as Error)?.message);

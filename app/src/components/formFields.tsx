@@ -83,7 +83,7 @@ export function Chips<V extends string | boolean>({ label, options, value, onCha
 }
 
 /** Date input: shows the date in words, opens the native picker. Value is 'YYYY-MM-DD' or ''. */
-export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (ymd: string) => void }) {
+export function DateField({ label, value, onChange, format = fmtYmd }: { label: string; value: string; onChange: (ymd: string) => void; format?: typeof fmtYmd }) {
   const { t, lang } = useSettings();
   const [open, setOpen] = useState(false);
   const [temp, setTemp] = useState<Date>(ymdToDate(value) || new Date(2000, 0, 1));
@@ -99,7 +99,7 @@ export function DateField({ label, value, onChange }: { label: string; value: st
       <Label>{label}</Label>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable onPress={openPicker} style={[f.input, { flex: 1, justifyContent: 'center' }]} accessibilityRole="button" accessibilityLabel={label}>
-          <Text style={[{ fontSize: 16, color: value ? C.text : C.faint }, sans(lang, 600)]}>{value ? fmtYmd(value, t) : t.p.selectDate}</Text>
+          <Text style={[{ fontSize: 16, color: value ? C.text : C.faint }, sans(lang, 600)]}>{value ? format(value, t) : t.p.selectDate}</Text>
         </Pressable>
         {!!value && (
           <Pressable onPress={() => onChange('')} style={[f.chip, { minHeight: 48 }]} accessibilityLabel={t.p.clear}>

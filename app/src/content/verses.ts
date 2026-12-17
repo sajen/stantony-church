@@ -1,4 +1,4 @@
-// Verse of the Day list, bundled so the 6:00 AM notification works offline.
+// Verse of the Day list, bundled so the 7:00 AM notification works offline.
 // The verse rotates by day of the year. Add more verses here any time.
 
 import type { Lang } from '../i18n';

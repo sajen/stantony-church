@@ -15,7 +15,7 @@ React Native app for Android and iOS, built with Expo (development build) and Re
 | **Home:** header, banner slides, verse of the day, quick actions, Mass timings, upcoming events, admin panel | Slides, Mass timings, events: Firestore. Verse: local |
 | **Prayer:** Catholic and St. Antony prayers, reader with A−/A+ and Listen (text-to-speech) | Local (`src/content/prayers.ts`) |
 | **Contact:** bank details with Copy, UPI QR (generated from the UPI ID), office contacts, Call, Directions | Firestore `config/church` |
-| **About:** history, parish priest, activities, Settings (language, text size, 6 AM verse notification) | History: local. Priest, activities: Firestore |
+| **About:** history, parish priest, activities, Settings (language, text size, 7 AM verse notification) | History: local. Priest, activities: Firestore |
 | **Today:** verse card with share as image, Morning Offering with Listen, novena, today's schedule | Verse, prayer: local. Schedule, novena: Firestore |
 | **Family login → profile** (members, subscription status) | Firestore `families/{code}` |
 | **Admin:** look up a family by code, create or edit a family and its members | Firestore + Firebase Auth |
@@ -65,9 +65,12 @@ iOS cloud builds need an Apple Developer account (US$99/year): `eas build --plat
 2. Switch language in **About → ⚙ Settings**; Tamil and English both render with the Noto fonts.
 3. Prayer → open a prayer → **A+ / A−** and **Listen** (Tamil speech needs a Tamil voice on the phone: Android has it in Google TTS; on iPhone, Settings → Accessibility → Spoken Content → Voices).
 4. Today → **Share as image** → share to WhatsApp, and **Save image**.
-5. Turn the daily verse notification off and on (allow the permission prompt).
-6. Profile icon → log in as test family `SAC-0142` with the mobile `9876543210` and the password you gave the seed script.
-7. Sign out, log in as `ADMIN` with the admin mobile and password. The admin panel appears on Home. Create a new family (e.g. `SAC-0200`), then sign out and log in as that family.
+5. Tap a church photo → full-size view → download button.
+6. Turn the daily verse notification off and on (allow the permission prompt).
+7. Profile icon → log in as test family `SAC-0142` with the mobile `9876543210` and the password you gave the seed script.
+8. Sign out, log in as `ADMIN` with the admin mobile and password. The admin panel appears on Home. Create a new family (e.g. `SAC-0200`) with a family photo and a member photo, then sign out and log in as that family with a member's own mobile. Photos show, and screenshots of the profile are blocked.
+9. Log in with the same mobile on a second phone: the first one signs out.
+10. As admin, edit the family → **Reset password**: the family's phones sign out and only the new password works.
 
 ## 5. Publish to the stores
 
@@ -80,7 +83,7 @@ iOS cloud builds need an Apple Developer account (US$99/year): `eas build --plat
 3. Submit: `eas submit --platform android` / `eas submit --platform ios` (or upload manually).
 4. Store forms you'll need:
    - **Privacy policy URL** (both stores). The app stores family names, dates of birth, sacrament dates, blood group and mobile numbers.
-   - **Play Store Data safety**: personal info (name, phone), collected and not shared, for app functionality, encrypted in transit.
+   - **Play Store Data safety**: personal info (name, phone, address, date of birth, religious records), photos, and app activity (Analytics) with a user ID, collected and not shared, for app functionality, encrypted in transit.
    - **App Store privacy labels**: Contact Info + Other User Content, linked to the user, not used for tracking.
    - Families can't sign up in the app; accounts are created by the parish office. The profile screen tells users to contact the office to remove their record.
 5. Before launch: delete the test family `SAC-0142`, turn on **App Check** in Firebase, set a billing budget alert.

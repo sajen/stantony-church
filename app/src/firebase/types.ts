@@ -15,13 +15,14 @@ export type ChurchConfig = {
 };
 
 export type Slide = { id: string; title: Localized; subtitle: Localized; imagePath?: string; order: number; active: boolean };
-export type ChurchEvent = { id: string; title: Localized; detail: Localized; date: Date; active: boolean };
+export type ChurchEvent = { id: string; title: Localized; detail: Localized; date: Date; active: boolean; imagePath?: string };
 export type Activity = { id: string; title: Localized; detail: Localized; order: number };
 
 export type Gender = 'M' | 'F';
 export type Marital = 'S' | 'M' | 'W';
 
 export type Member = {
+  id: string;       // permanent key; also the photo's file name
   name: string;
   head: boolean;
   relation: string;
@@ -36,6 +37,9 @@ export type Member = {
   profession: string;
   mobile: string;
   blood: string;
+  feast: string;     // patron saint's day, 'MM-DD' or ''
+  photoPath: string; // private Storage path or ''
+  photoAt: number;   // when the photo was set; changes with every new photo
 };
 
 export type Family = {
@@ -48,10 +52,14 @@ export type Family = {
   lastPaid: Date | null;
   members: Member[];
   uid: string;
+  photoPath: string;
+  photoAt: number;
 };
 
+export const newMemberId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
 export const emptyMember = (o: Partial<Member> = {}): Member => ({
-  name: '', head: false, relation: '', gender: 'M', dob: '', baptism: '', communion: '',
-  confirmation: '', marital: 'S', marriage: '', education: '', profession: '', mobile: '', blood: '',
+  id: newMemberId(), name: '', head: false, relation: '', gender: 'M', dob: '', baptism: '', communion: '',
+  confirmation: '', marital: 'S', marriage: '', education: '', profession: '', mobile: '', blood: '', feast: '', photoPath: '', photoAt: 0,
   ...o
 });
