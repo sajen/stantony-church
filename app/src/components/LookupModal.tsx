@@ -1,35 +1,27 @@
 // Admin: enter a family code → open its profile, or start a new one.
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useNavigation } from '@react-navigation/native';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
-import { useAuth } from '../firebase/AuthProvider';
 import { fetchFamily } from '../firebase/families';
 import { normalizeCode } from '../firebase/authHelpers';
 import { useToast } from '../state/ToastProvider';
 import { ErrorBox } from './formFields';
-import { IMG } from '../images';
-import { useStorageUrl } from '../firebase/useStorageUrl';
-import { useChurchData } from '../firebase/ChurchDataProvider';
 
-export type LookupMode = 'create' | 'update' | 'search';
+export type LookupMode = 'create' | 'update';
 
 export function LookupModal({ mode, onClose }: { mode: LookupMode | null; onClose: () => void }) {
   const { t, lang } = useSettings();
-  const { adminName, signOut } = useAuth();
   const nav = useNavigation();
   const toast = useToast();
-  const { config } = useChurchData();
-  const priestUrl = useStorageUrl(config?.priest?.photoPath);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
   useEffect(() => { if (mode) { setCode(''); setErr(''); setBusy(false); } }, [mode]);
 
-  const title = mode === 'create' ? t.p.lookupCreate : mode === 'search' ? t.p.searchFamily : t.p.lookupUpdate;
+  const title = mode === 'create' ? t.p.lookupCreate : t.p.lookupUpdate;
 
   const go = async () => {
     const c = normalizeCode(code);
@@ -81,20 +73,6 @@ export function LookupModal({ mode, onClose }: { mode: LookupMode | null; onClos
                 {busy ? <ActivityIndicator color={C.onDark} /> : <Text style={[{ fontSize: 14, color: C.onDark }, sans(lang, 800)]}>{t.p.cont}</Text>}
               </Pressable>
             </View>
-            {mode === 'search' && (
-              <View style={s.adminRow}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-                  <Image source={priestUrl ? { uri: priestUrl } : IMG.priest} style={{ width: 32, height: 32, borderRadius: 16 }} contentFit="cover" />
-                  <View style={s.badge}><Text numberOfLines={1} style={[{ fontSize: 10.5, color: C.goldLight, letterSpacing: 0.8 }, latin(800)]}>{t.p.admin} · {adminName || ''}</Text></View>
-                </View>
-                <Pressable
-                  onPress={async () => { onClose(); await signOut(); toast(t.p.signedOut); }}
-                  style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 }}
-                >
-                  <Text style={[{ fontSize: 13, color: C.danger }, sans(lang, 800)]}>{t.p.adminSignOut}</Text>
-                </Pressable>
-              </View>
-            )}
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
@@ -106,7 +84,5 @@ const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: C.backdrop, justifyContent: 'center', padding: 24 },
   sheet: { backgroundColor: C.bg, borderRadius: 24, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 18 },
   input: { marginTop: 6, height: 52, borderRadius: 14, borderWidth: 1, borderColor: C.borderInput, backgroundColor: C.card, paddingHorizontal: 16, fontSize: 17, letterSpacing: 1, color: C.text, ...latin(700) },
-  btn: { flex: 1, minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  adminRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.border },
-  badge: { backgroundColor: C.dark, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 1 }
+  btn: { flex: 1, minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }
 });

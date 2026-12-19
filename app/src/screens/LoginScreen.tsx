@@ -10,7 +10,7 @@ import { useAuth } from '../firebase/AuthProvider';
 import { normalizeCode } from '../firebase/authHelpers';
 import type { RootScreenProps } from '../navigation/types';
 
-export default function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
+export default function LoginScreen({ navigation, route }: RootScreenProps<'Login'>) {
   const { t, lang } = useSettings();
   const { signIn } = useAuth();
   const toast = useToast();
@@ -28,10 +28,11 @@ export default function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
     if (!res.ok) { setErr(t.p[res.error]); return; }
     if (res.role === 'admin') {
       toast(t.p.adminMode);
-      navigation.goBack();
+      navigation.replace('Admin');
     } else {
       toast(t.p.signedIn);
-      navigation.replace('Profile', { code: normalizeCode(code) });
+      if (route.params?.next) navigation.replace(route.params.next);
+      else navigation.replace('Profile', { code: normalizeCode(code) });
     }
   };
 

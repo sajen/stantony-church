@@ -8,7 +8,8 @@ import {
   getFirestore, doc, getDoc, setDoc, serverTimestamp, Timestamp
 } from '@react-native-firebase/firestore';
 import { codeToEmail, digitsOnly, normalizeCode } from './authHelpers';
-import { getFunctions, httpsCallable } from '@react-native-firebase/functions';
+import { callFunction } from './functions';
+import { addAnbiyam } from './directory';
 import { deletePhoto, familyPhotoPath, memberPhotoPath, uploadPhoto } from './photos';
 import { familyFromDoc, snapExists } from './fs';
 import type { Family, Member } from './types';
@@ -34,7 +35,6 @@ export type FamilyDraft = {
 };
 
 export const FAMILY_PHOTO = 'family';
-const FUNCTIONS_REGION = 'asia-south1'; // must match firebase-setup/functions/index.js
 
 export function newDraft(code: string): FamilyDraft {
   return {
@@ -141,11 +141,16 @@ export async function saveFamily(draft: FamilyDraft, isNew: boolean, adminUid: s
     draft.savedPhotos.filter((p) => !used.has(p)).forEach((p) => { deletePhoto(p); });
   };
 
+  const rememberAnbiyam = () => {
+    if (base.anbiyam) addAnbiyam(base.anbiyam).catch((e) => console.warn('[anbiyams]', (e as Error)?.message));
+  };
+
   if (!isNew) {
     if (!draft.uid) throw new SaveError('errSave');
     await uploadPicked();
     await setDoc(ref, { ...base, uid: draft.uid }, { merge: true });
     deleteUnused();
+    rememberAnbiyam();
     return code;
   }
 
@@ -165,6 +170,7 @@ export async function saveFamily(draft: FamilyDraft, isNew: boolean, adminUid: s
   try {
     await uploadPicked();
     await setDoc(ref, { ...base, uid, createdAt: serverTimestamp() });
+    rememberAnbiyam();
   } catch (e) {
     // Don't leave a login without a record.
     try { await created?.delete(); } catch {}
@@ -178,8 +184,7 @@ export async function saveFamily(draft: FamilyDraft, isNew: boolean, adminUid: s
 /** Admin: set a new family password (Cloud Function). Every phone of that family signs out. */
 export async function resetFamilyPassword(code: string, password: string): Promise<void> {
   try {
-    const call = httpsCallable(getFunctions(getApp(), FUNCTIONS_REGION), 'resetFamilyPassword', { timeout: 30000 });
-    await call({ code: normalizeCode(code), password });
+    await callFunction('resetFamilyPassword', { code: normalizeCode(code), password });
   } catch (e) {
     const c = (e as { code?: string })?.code || '';
     console.warn('[reset]', c, (e as Error)?.message);

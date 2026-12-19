@@ -2,15 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlowCard } from '../components/GlowCard';
+import { Icon } from '../components/Icon';
 import { TapImage } from '../components/TapImage';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
+import { useAuth } from '../firebase/AuthProvider';
 import { prayersIn, type PrayerGroup } from '../content/prayers';
 import { IMG } from '../images';
 import type { TabScreenProps } from '../navigation/types';
 
 export default function PrayerScreen({ navigation, route }: TabScreenProps<'Prayer'>) {
   const { t, lang } = useSettings();
+  const { status } = useAuth();
   const insets = useSafeAreaInsets();
   const [group, setGroup] = useState<PrayerGroup>('catholic');
 
@@ -46,6 +49,21 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
           })}
         </View>
       </View>
+
+      {status !== 'admin' && (
+        <Pressable
+          onPress={() => (status === 'family' ? navigation.navigate('Requests') : navigation.navigate('Login', { next: 'Requests' }))}
+          accessibilityRole="button"
+          style={({ pressed }) => [s.item, { marginHorizontal: 16, marginTop: 4, marginBottom: 12 }, pressed && { transform: [{ scale: 0.98 }] }]}
+        >
+          <View style={s.num}><Icon name="mass" size={20} color={C.accent} /></View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[{ fontSize: 15, color: C.text }, sans(lang, 700)]}>{t.r.short}</Text>
+            <Text numberOfLines={1} style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{t.r.shortSub}</Text>
+          </View>
+          <Text style={{ color: C.faint, fontSize: 22 }}>›</Text>
+        </Pressable>
+      )}
 
       {group === 'antony' && (
         <GlowCard style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 12, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>

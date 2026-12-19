@@ -5,10 +5,10 @@ import { C, latin, sans, serif } from '../theme';
 import { FONT_MAX, FONT_MIN, useSettings } from '../state/SettingsProvider';
 import { useToast } from '../state/ToastProvider';
 import { STRINGS, type Lang } from '../i18n';
-import { cancelDailyVerse, scheduleDailyVerse } from '../utils/notifications';
+import { cancelDailyVerse, ensurePermission, scheduleDailyVerse } from '../utils/notifications';
 
 export default function SettingsScreen() {
-  const { t, lang, font, notif, setLang, setFont, setNotif } = useSettings();
+  const { t, lang, font, notif, news, setLang, setFont, setNotif, setNews } = useSettings();
   const toast = useToast();
   const [trackW, setTrackW] = useState(1);
 
@@ -25,6 +25,12 @@ export default function SettingsScreen() {
       setNotif(false);
       toast(t.notifOff);
     }
+  };
+
+  const toggleNews = async (on: boolean) => {
+    if (on && !(await ensurePermission(true))) { toast(t.notifDenied); return; }
+    setNews(on);   // App.tsx joins or leaves the announcement topic
+    toast(on ? t.notifOn : t.notifOff);
   };
 
   const pct = (font - FONT_MIN) / (FONT_MAX - FONT_MIN);
@@ -87,6 +93,20 @@ export default function SettingsScreen() {
           <Switch
             value={notif}
             onValueChange={toggleNotif}
+            trackColor={{ false: C.track, true: C.accent }}
+            thumbColor={C.card}
+            ios_backgroundColor={C.track}
+          />
+        </Card>
+
+        <Card style={[s.box, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[s.h, { lineHeight: 20 }, sans(lang, 800)]}>{t.news.setting}</Text>
+            <Text style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{t.news.settingSub}</Text>
+          </View>
+          <Switch
+            value={news}
+            onValueChange={toggleNews}
             trackColor={{ false: C.track, true: C.accent }}
             thumbColor={C.card}
             ios_backgroundColor={C.track}

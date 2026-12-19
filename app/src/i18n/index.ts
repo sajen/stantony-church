@@ -11,6 +11,9 @@ export function fill(template: string, values: Record<string, string | number>):
   return template.replace(/\{(\w+)\}/g, (_, k) => (k in values ? String(values[k]) : `{${k}}`));
 }
 
+/** '1 member' or '{n} members'. */
+export const count = (n: number, one: string, many: string) => (n === 1 ? one : fill(many, { n }));
+
 /** Pick the right language from a Firestore { en, ta } field. Falls back to the other language. */
 export type Localized = { en?: string; ta?: string };
 export function pick(field: Localized | string | undefined | null, lang: Lang): string {

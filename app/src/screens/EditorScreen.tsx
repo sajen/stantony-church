@@ -6,6 +6,10 @@ import { TopBar } from '../components/ui';
 import { Chips, DateField, ErrorBox, Field } from '../components/formFields';
 import { PhotoField } from '../components/FamilyPhoto';
 import { PASSWORD_MAX, PASSWORD_MIN, PasswordReset } from '../components/PasswordReset';
+import { MultiChips, Pills } from '../components/adminUi';
+import { useAnbiyams } from '../firebase/directory';
+import { useChurchData } from '../firebase/ChurchDataProvider';
+import { pick } from '../i18n';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { useToast } from '../state/ToastProvider';
@@ -22,6 +26,8 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
   const { t, lang } = useSettings();
   const P = t.p, F = P.f;
   const toast = useToast();
+  const anbiyams = useAnbiyams();
+  const { activities } = useChurchData();
   const { uid, status } = useAuth();
   const { code, isNew } = route.params;
   const scroll = useRef<ScrollView>(null);
@@ -102,6 +108,11 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
               ? <Field label={P.initPass} value={draft.password} onChangeText={(v) => setFam('password', v)} autoCapitalize="none" maxLength={PASSWORD_MAX} />
               : null}
             <Field label={P.anbiyam} value={draft.anbiyam} onChangeText={(v) => setFam('anbiyam', v)} autoCapitalize="words" />
+            {anbiyams.length > 0 && (
+              <View style={{ marginHorizontal: -16, marginTop: -6 }}>
+                <Pills value={draft.anbiyam} onChange={(v) => setFam('anbiyam', v)} options={anbiyams.map((a) => [a, a])} />
+              </View>
+            )}
             <Field label={P.address} value={draft.address} onChangeText={(v) => setFam('address', v)} />
             <DateField label={P.lastPaid} value={draft.lastPaid} onChange={(v) => setFam('lastPaid', v)} />
             <Field label={P.amount} value={draft.amount} onChangeText={(v) => setFam('amount', v.replace(/[^\d]/g, ''))} keyboardType="number-pad" />
@@ -148,6 +159,9 @@ export default function EditorScreen({ navigation, route }: RootScreenProps<'Edi
                     <Field label={F.mobile} value={m.mobile} onChangeText={(v) => setMem(i, { mobile: v })} keyboardType="phone-pad" maxLength={15} />
                     <Field label={F.blood} value={m.blood} onChangeText={(v) => setMem(i, { blood: v.toUpperCase() })} autoCapitalize="characters" maxLength={4} />
                     <DateField label={F.feast} value={m.feast ? `2024-${m.feast}` : ''} onChange={(v) => setMem(i, { feast: v.slice(5) })} format={(v, str) => fmtDayMonth(v.slice(5), str)} />
+                    {activities.length > 0 && (
+                      <MultiChips label={t.a.activities} value={m.activities} onChange={(v) => setMem(i, { activities: v })} options={activities.map((a) => [a.id, pick(a.title, lang)])} />
+                    )}
                   </View>
                 )}
               </View>

@@ -7,19 +7,20 @@ const KEY = 'stantony-settings-v1';
 export const FONT_MIN = 15;
 export const FONT_MAX = 30;
 
-type Settings = { lang: Lang; font: number; notif: boolean };
+type Settings = { lang: Lang; font: number; notif: boolean; news: boolean };
 type Ctx = Settings & {
   ready: boolean;
   t: Strings;
   setLang: (l: Lang) => void;
   setFont: (n: number) => void;
   setNotif: (on: boolean) => void;
+  setNews: (on: boolean) => void;
 };
 
 const SettingsCtx = createContext<Ctx>(null as unknown as Ctx);
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [s, setS] = useState<Settings>({ lang: 'ta', font: 19, notif: true });
+  const [s, setS] = useState<Settings>({ lang: 'ta', font: 19, notif: true, news: true });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -30,7 +31,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         setS({
           lang: v.lang === 'en' ? 'en' : 'ta',
           font: Math.min(FONT_MAX, Math.max(FONT_MIN, Number(v.font) || 19)),
-          notif: v.notif !== false
+          notif: v.notif !== false,
+          news: v.news !== false
         });
       })
       .catch(() => {})
@@ -50,7 +52,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     t: STRINGS[s.lang],
     setLang: (lang) => update({ lang }),
     setFont: (n) => update({ font: Math.min(FONT_MAX, Math.max(FONT_MIN, Math.round(n))) }),
-    setNotif: (notif) => update({ notif })
+    setNotif: (notif) => update({ notif }),
+    setNews: (news) => update({ news })
   }), [s, ready]);
 
   return <SettingsCtx.Provider value={value}>{children}</SettingsCtx.Provider>;

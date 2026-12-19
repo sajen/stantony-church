@@ -16,8 +16,14 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   Reader: { id: string };
   Settings: undefined;
-  Login: undefined;
+  Login: { next?: 'Requests' } | undefined;
   Profile: { code: string };
+  Admin: undefined;
+  Directory: undefined;
+  Import: undefined;
+  Requests: undefined;
+  Announcements: undefined;
+  Content: undefined;
   Editor: { code: string; isNew: boolean };
 };
 

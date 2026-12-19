@@ -21,14 +21,17 @@ export function FamilyPhoto({ path, version, caption, style, fallback = null }: 
 }
 
 /** Editor input for one optional photo. `picked`: a new local file, null = removed, undefined = unchanged. */
-export function PhotoField({ label, path, version, picked, onChange, aspect }: {
+export function PhotoField({ label, path, version, picked, onChange, aspect, publicUrl, maxSide }: {
   label: string; path: string; version: number; picked: string | null | undefined;
   onChange: (uri: string | null) => void; aspect: [number, number];
+  publicUrl?: string | null;   // set for church pictures, which are not private
+  maxSide?: number;
 }) {
   const { t, lang } = useSettings();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const saved = useFamilyPhoto(picked === undefined ? path : '', version);
+  const own = useFamilyPhoto(picked === undefined && publicUrl === undefined ? path : '', version);
+  const saved = publicUrl === undefined ? own : publicUrl;
   const uri = picked === undefined ? saved : picked;
   const has = picked === undefined ? !!path : !!picked;
 
@@ -36,7 +39,7 @@ export function PhotoField({ label, path, version, picked, onChange, aspect }: {
     if (busy) return;
     setBusy(true);
     try {
-      const res = await pickPhoto(source, aspect);
+      const res = await pickPhoto(source, aspect, maxSide);
       if (res === 'denied') toast(t.p.cameraDenied);
       else if (res) onChange(res);
     } catch (e) {

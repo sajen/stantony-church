@@ -16,7 +16,7 @@
       "googleServicesFile": "./firebase-config/GoogleService-Info.plist",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryAddUsageDescription": "Save the verse of the day as an image to your photos.",
+        "NSPhotoLibraryAddUsageDescription": "Save church photos and the verse of the day to your photos.",
         "NSCameraUsageDescription": "Take a photo of a family or family member for the parish record.",
         "NSPhotoLibraryUsageDescription": "Choose a photo of a family or family member for the parish record."
       }
@@ -42,6 +42,7 @@
       "allowBackup": false
     },
     "plugins": [
+      "./plugins/withMessagingManifest",
       "expo-font",
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
@@ -49,7 +50,16 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static"
+            "useFrameworks": "static",
+            "forceStaticLinking": [
+              "RNFBApp",
+              "RNFBAuth",
+              "RNFBFirestore",
+              "RNFBStorage",
+              "RNFBFunctions",
+              "RNFBAnalytics",
+              "RNFBMessaging"
+            ]
           }
         }
       ],
@@ -73,7 +83,7 @@
         "expo-media-library",
         {
           "photosPermission": "Choose a photo of a family or family member for the parish record.",
-          "savePhotosPermission": "Save the verse of the day as an image to your photos.",
+          "savePhotosPermission": "Save church photos and the verse of the day to your photos.",
           "isAccessMediaLocationEnabled": false
         }
       ],
@@ -92,7 +102,8 @@
           "cameraPermission": "Take a photo of a family or family member for the parish record.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/withoutAdId"
     ],
     "extra": {
       "eas": {}

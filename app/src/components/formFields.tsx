@@ -83,12 +83,13 @@ export function Chips<V extends string | boolean>({ label, options, value, onCha
 }
 
 /** Date input: shows the date in words, opens the native picker. Value is 'YYYY-MM-DD' or ''. */
-export function DateField({ label, value, onChange, format = fmtYmd }: { label: string; value: string; onChange: (ymd: string) => void; format?: typeof fmtYmd }) {
+export function DateField({ label, value, onChange, format = fmtYmd, initial }: { label: string; value: string; onChange: (ymd: string) => void; format?: typeof fmtYmd; initial?: Date }) {
   const { t, lang } = useSettings();
   const [open, setOpen] = useState(false);
-  const [temp, setTemp] = useState<Date>(ymdToDate(value) || new Date(2000, 0, 1));
+  const start = () => ymdToDate(value) || initial || new Date(2000, 0, 1);
+  const [temp, setTemp] = useState<Date>(start);
 
-  const openPicker = () => { setTemp(ymdToDate(value) || new Date(2000, 0, 1)); setOpen(true); };
+  const openPicker = () => { setTemp(start()); setOpen(true); };
   const onAndroidChange = (e: DateTimePickerEvent, d?: Date) => {
     setOpen(false);
     if (e.type === 'set' && d) onChange(dateToYmd(d));

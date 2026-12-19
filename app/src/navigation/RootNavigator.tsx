@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { NavigationContainer, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon, type IconName } from '../components/Icon';
 import { C, sans } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
+import { listenForAnnouncements } from '../utils/push';
 import { trackScreen } from '../utils/analytics';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -19,6 +20,12 @@ import ReaderScreen from '../screens/ReaderScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import AdminScreen from '../screens/AdminScreen';
+import DirectoryScreen from '../screens/DirectoryScreen';
+import ImportScreen from '../screens/ImportScreen';
+import RequestsScreen from '../screens/RequestsScreen';
+import AnnouncementsScreen from '../screens/AnnouncementsScreen';
+import ContentScreen from '../screens/ContentScreen';
 import EditorScreen from '../screens/EditorScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -75,6 +82,8 @@ const navTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background
 
 export default function RootNavigator() {
   const nav = useNavigationContainerRef();
+  const [ready, setReady] = useState(false);
+  useEffect(() => (ready ? listenForAnnouncements(() => nav.navigate('Announcements')) : undefined), [ready, nav]);
   const last = useRef<string | undefined>(undefined);
   // Google Analytics screen_view: route name only, never its parameters (they hold family codes).
   const onScreen = () => {
@@ -83,13 +92,19 @@ export default function RootNavigator() {
     last.current = name;
   };
   return (
-    <NavigationContainer ref={nav} theme={navTheme} onReady={onScreen} onStateChange={onScreen}>
+    <NavigationContainer ref={nav} theme={navTheme} onReady={() => { onScreen(); setReady(true); }} onStateChange={onScreen}>
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="Reader" component={ReaderScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="Admin" component={AdminScreen} />
+        <Stack.Screen name="Directory" component={DirectoryScreen} />
+        <Stack.Screen name="Import" component={ImportScreen} />
+        <Stack.Screen name="Requests" component={RequestsScreen} />
+        <Stack.Screen name="Announcements" component={AnnouncementsScreen} />
+        <Stack.Screen name="Content" component={ContentScreen} />
         <Stack.Screen name="Editor" component={EditorScreen} options={{ gestureEnabled: false }} />
       </Stack.Navigator>
     </NavigationContainer>

@@ -38,6 +38,7 @@ export type Member = {
   mobile: string;
   blood: string;
   feast: string;     // patron saint's day, 'MM-DD' or ''
+  activities: string[]; // IDs from the activities collection
   photoPath: string; // private Storage path or ''
   photoAt: number;   // when the photo was set; changes with every new photo
 };
@@ -60,6 +61,6 @@ export const newMemberId = () => `p${Date.now().toString(36)}${Math.random().toS
 
 export const emptyMember = (o: Partial<Member> = {}): Member => ({
   id: newMemberId(), name: '', head: false, relation: '', gender: 'M', dob: '', baptism: '', communion: '',
-  confirmation: '', marital: 'S', marriage: '', education: '', profession: '', mobile: '', blood: '', feast: '', photoPath: '', photoAt: 0,
+  confirmation: '', marital: 'S', marriage: '', education: '', profession: '', mobile: '', blood: '', feast: '', activities: [], photoPath: '', photoAt: 0,
   ...o
 });

@@ -27,7 +27,7 @@ export function toDate(v: unknown): Date | null {
 export function familyFromDoc(code: string, data: Record<string, any> | undefined): Family | null {
   if (!data) return null;
   // Records saved before members had IDs get one from their position until the next save.
-  const members: Member[] = Array.isArray(data.members) ? data.members.map((m: Partial<Member>, i: number) => emptyMember({ ...m, id: m.id || `m${i}` })) : [];
+  const members: Member[] = Array.isArray(data.members) ? data.members.map((m: Partial<Member>, i: number) => emptyMember({ ...m, id: m.id || `m${i}`, activities: Array.isArray(m.activities) ? m.activities : [] })) : [];
   const amount = data.amount === '' || data.amount == null ? null : Number(data.amount);
   return {
     code: data.code || code,

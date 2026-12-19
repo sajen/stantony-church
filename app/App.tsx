@@ -14,7 +14,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthProvider, useAuth } from './src/firebase/AuthProvider';
 import SplashOverlay from './src/components/SplashOverlay';
 import RootNavigator from './src/navigation/RootNavigator';
-import { cancelWishes, scheduleDailyVerse, scheduleWishes } from './src/utils/notifications';
+import { cancelWishes, ensurePermission, scheduleDailyVerse, scheduleWishes } from './src/utils/notifications';
+import { syncAnnouncementTopic } from './src/utils/push';
 import { setAnalyticsLanguage } from './src/utils/analytics';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -26,17 +27,18 @@ const ASKED_KEY = 'stantony-notif-asked';
  * in the chosen language. Asks for permission once, on the first start.
  */
 function NotificationSync() {
-  const { notif, lang } = useSettings();
-  const { status, member } = useAuth();
+  const { notif, news, lang } = useSettings();
+  const { status, member, family } = useAuth();
   const [asked, setAsked] = useState(false);
 
   useEffect(() => {
     setAnalyticsLanguage(lang);
     (async () => {
       try {
-        if (notif) {
+        if (notif || news) {
           const first = !(await AsyncStorage.getItem(ASKED_KEY));
-          await scheduleDailyVerse(lang, first);
+          if (notif) await scheduleDailyVerse(lang, first);
+          else await ensurePermission(first);
           if (first) await AsyncStorage.setItem(ASKED_KEY, '1');
         }
       } catch (e) { console.warn('[notif]', (e as Error)?.message); }
@@ -44,12 +46,16 @@ function NotificationSync() {
     })();
   }, [notif, lang]);
 
+  useEffect(() => {
+    syncAnnouncementTopic(news, lang).catch((e) => console.warn('[push]', (e as Error)?.message));
+  }, [news, lang]);
+
   // Only the details the greetings use, so other edits to the record don't reschedule them.
-  const wishKey = member ? [member.name, member.dob, member.marital, member.marriage, member.feast].join('|') : '';
+  const wishKey = member ? [member.name, member.dob, member.marital, member.marriage, member.feast, member.head, family?.lastPaid?.getTime()].join('|') : '';
   useEffect(() => {
     const onErr = (e: Error) => console.warn('[wishes]', e?.message);
     if (status === 'family') {
-      if (asked && member) scheduleWishes(member, lang).catch(onErr);
+      if (asked && member) scheduleWishes(member, family?.lastPaid || null, lang).catch(onErr);
     } else if (status !== 'loading') {
       cancelWishes().catch(onErr);
     }

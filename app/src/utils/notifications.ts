@@ -3,7 +3,8 @@
 //   scheduled, each with that day's verse, and refreshed on every app start.
 // - Greetings at 8:00 AM for the signed-in member: birthday, wedding day, their own feast day
 //   and the church feasts. Removed on sign-out.
-// (iOS allows 64 pending notifications: 30 verses + at most 13 greetings is safe.)
+// A family head is also reminded when the subscription falls due.
+// (iOS allows 64 pending notifications: 30 verses + at most 14 others is safe.)
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { STRINGS, fill, type Lang } from '../i18n';
@@ -94,7 +95,7 @@ function yearly(month: number, day: number) {
   };
 }
 
-export const scheduleWishes = (member: Member, lang: Lang) => inOrder(async () => {
+export const scheduleWishes = (member: Member, lastPaid: Date | null, lang: Lang) => inOrder(async () => {
   await cancelWhere(isWish);
   if (!(await ensurePermission(false))) return false;
   const w = STRINGS[lang].wishes;
@@ -107,6 +108,13 @@ export const scheduleWishes = (member: Member, lang: Lang) => inOrder(async () =
   await own('birthday', ymdToDate(member.dob), w.birthday, w.birthdayText);
   if (member.marital === 'M') await own('marriage', ymdToDate(member.marriage), w.marriage, w.marriageText);
   await own('feast', member.feast ? ymdToDate(`2024-${member.feast}`) : null, w.feast, w.feastText);
+  if (member.head && lastPaid) {
+    // On the day it falls due; if that has passed, on the 1st of next month.
+    const now = new Date();
+    const due = new Date(lastPaid.getFullYear(), lastPaid.getMonth(), lastPaid.getDate() + 366, WISH_HOUR);
+    const at = due > now ? due : new Date(now.getFullYear(), now.getMonth() + 1, 1, WISH_HOUR);
+    await schedule(`${WISH}due`, WISH_CHANNEL, at, STRINGS[lang].pay.dueTitle, STRINGS[lang].pay.dueText);
+  }
   for (const f of FEASTS) {
     await schedule(`${WISH}church-${f.id}`, WISH_CHANNEL, nextOn(f.on), f.title[lang], f.text[lang]);
   }

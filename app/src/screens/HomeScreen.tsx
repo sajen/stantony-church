@@ -8,13 +8,15 @@ import { StatusBar } from 'expo-status-bar';
 import { GlowCard } from '../components/GlowCard';
 import { Icon } from '../components/Icon';
 import { Card, SectionTitle } from '../components/ui';
-import { LookupModal, type LookupMode } from '../components/LookupModal';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { useChurchData } from '../firebase/ChurchDataProvider';
 import { useAuth } from '../firebase/AuthProvider';
 import { useStorageUrl } from '../firebase/useStorageUrl';
-import { pick } from '../i18n';
+import { fill, pick } from '../i18n';
+import { useNewRequestCount } from '../firebase/requests';
+import { useAnnouncements } from '../firebase/announcements';
+import { fmtDate } from '../utils/dates';
 import { TapImage } from '../components/TapImage';
 import { verseFor } from '../content/verses';
 import { IMG } from '../images';
@@ -27,14 +29,15 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const { status, code } = useAuth();
   const insets = useSafeAreaInsets();
   const priestUrl = useStorageUrl(config?.priest?.photoPath);
-  const [lookup, setLookup] = useState<LookupMode | null>(null);
   const verse = verseFor(new Date(), lang);
   const isAdmin = status === 'admin';
   const loggedIn = status === 'admin' || status === 'family';
   const focused = useIsFocused();
+  const waiting = useNewRequestCount(isAdmin);
+  const latest = useAnnouncements(1)?.[0];
 
   const openProfile = () => {
-    if (isAdmin) setLookup('search');
+    if (isAdmin) navigation.navigate('Admin');
     else if (status === 'family' && code) navigation.navigate('Profile', { code });
     else navigation.navigate('Login');
   };
@@ -75,24 +78,25 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           </View>
         </Pressable>
 
-        {/* Admin panel */}
+        {/* Latest announcement */}
+        {!!latest && (
+          <Pressable onPress={() => navigation.navigate('Announcements')} accessibilityRole="button" style={[s.card, { marginHorizontal: 16, marginTop: 12, paddingHorizontal: 18, paddingVertical: 14, backgroundColor: C.soft }]}>
+            <Text style={[{ fontSize: 11.5, color: C.accent }, sans(lang, 800)]}>{t.news.title} · {fmtDate(latest.at, t)}</Text>
+            <Text numberOfLines={2} style={[{ fontSize: 15, lineHeight: 22, color: C.text, marginTop: 3 }, sans(lang, 700)]}>{pick(latest.title, lang)}</Text>
+          </Pressable>
+        )}
+
         {isAdmin && (
-          <View style={s.admin}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TapImage source={priestUrl ? { uri: priestUrl } : IMG.priest} caption={pick(config?.priest?.name, lang)} style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: C.goldLight }} contentFit="cover" />
-              <View style={s.adminBadge}><Text style={[{ fontSize: 10.5, color: C.dark, letterSpacing: 1 }, latin(800)]}>{t.p.admin}</Text></View>
-              <Text style={[{ fontSize: 16, color: C.onDark, flexShrink: 1 }, serif(lang)]}>{t.p.adminPanel}</Text>
+          <Pressable onPress={() => navigation.navigate('Admin')} accessibilityRole="button" style={({ pressed }) => [s.admin, pressed && { opacity: 0.9 }]}>
+            <Image source={priestUrl ? { uri: priestUrl } : IMG.priest} style={{ width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: C.goldLight }} contentFit="cover" />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[{ fontSize: 17, lineHeight: 24, color: C.onDark }, serif(lang)]}>{t.p.adminPanel}</Text>
+              <Text style={[{ fontSize: 12.5, lineHeight: 18, color: waiting ? C.goldLight : C.onDarkMuted }, sans(lang, waiting ? 700 : 400)]}>
+                {waiting ? fill(t.a.hub.waiting, { n: waiting }) : t.p.adminSub}
+              </Text>
             </View>
-            <Text style={[{ fontSize: 12.5, color: C.onDarkMuted, marginTop: 4 }, sans(lang)]}>{t.p.adminSub}</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-              <Pressable onPress={() => setLookup('create')} style={[s.adminBtn, { backgroundColor: C.goldLight }]}>
-                <Text style={[{ fontSize: 13, color: C.dark, textAlign: 'center' }, sans(lang, 800)]}>+ {t.p.create}</Text>
-              </Pressable>
-              <Pressable onPress={() => setLookup('update')} style={[s.adminBtn, { borderWidth: 1, borderColor: C.goldLine }]}>
-                <Text style={[{ fontSize: 13, color: C.onDark, textAlign: 'center' }, sans(lang, 800)]}>{t.p.update}</Text>
-              </Pressable>
-            </View>
-          </View>
+            <Icon name="chevron" size={20} color={C.goldLight} />
+          </Pressable>
         )}
 
         {/* Quick actions */}
@@ -146,7 +150,6 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
         </View>
       </ScrollView>
 
-      <LookupModal mode={lookup} onClose={() => setLookup(null)} />
     </View>
   );
 }
@@ -239,9 +242,7 @@ const s = StyleSheet.create({
   dots: { position: 'absolute', bottom: 12, left: 18, flexDirection: 'row', gap: 6 },
   card: { backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border },
   verse: { marginHorizontal: 16, marginTop: 16, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 16, flexDirection: 'row', gap: 14 },
-  admin: { marginHorizontal: 16, marginTop: 12, borderRadius: 20, backgroundColor: C.dark, padding: 16 },
-  adminBadge: { backgroundColor: C.goldLight, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
-  adminBtn: { flex: 1, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6 },
+  admin: { marginHorizontal: 16, marginTop: 14, borderRadius: 20, backgroundColor: C.dark, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
   quickRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 },
   quick: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 6, minHeight: 96 },
   quickIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },

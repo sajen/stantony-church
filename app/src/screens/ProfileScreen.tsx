@@ -5,6 +5,9 @@ import { getFirestore, doc, onSnapshot } from '@react-native-firebase/firestore'
 import { TopBar, RoundButton } from '../components/ui';
 import { GlowCard } from '../components/GlowCard';
 import { Icon } from '../components/Icon';
+import { Payments } from '../components/Payments';
+import { useChurchData } from '../firebase/ChurchDataProvider';
+import { pick } from '../i18n';
 import { FamilyPhoto } from '../components/FamilyPhoto';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
@@ -87,6 +90,7 @@ export default function ProfileScreen({ navigation, route }: RootScreenProps<'Pr
           </GlowCard>
 
           <PaidCard fam={fam} />
+          <Payments fam={fam} adminUid={isAdmin ? auth.uid : null} />
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 22, marginBottom: 10, marginHorizontal: 4 }}>
             <Text style={[{ fontSize: 18, color: C.text }, serif(lang)]}>{P.members}</Text>
@@ -131,6 +135,8 @@ function PaidCard({ fam }: { fam: Family }) {
 
 function MemberCard({ m, open, onToggle }: { m: Member; open: boolean; onToggle: () => void }) {
   const { t, lang } = useSettings();
+  const { activities } = useChurchData();
+  const joined = activities.filter((a) => m.activities.includes(a.id)).map((a) => pick(a.title, lang)).join(', ');
   const P = t.p, F = P.f;
   const age = ageOf(m.dob);
   const gender = m.gender === 'F' ? P.female : P.male;
@@ -174,6 +180,12 @@ function MemberCard({ m, open, onToggle }: { m: Member; open: boolean; onToggle:
               <Text style={[{ fontSize: 13.5, lineHeight: 18, color: C.text, marginTop: 2 }, sans(lang, 700)]}>{value}</Text>
             </View>
           ))}
+          {!!joined && (
+            <View style={[s.cell, { width: '100%' }]}>
+              <Text style={[{ fontSize: 11, lineHeight: 15, color: C.muted }, sans(lang, 700)]}>{t.a.activities}</Text>
+              <Text style={[{ fontSize: 13.5, lineHeight: 20, color: C.text, marginTop: 2 }, sans(lang, 700)]}>{joined}</Text>
+            </View>
+          )}
         </View>
       )}
     </View>

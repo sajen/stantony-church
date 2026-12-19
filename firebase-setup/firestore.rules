@@ -55,14 +55,24 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validFamily(code);
       allow delete: if isAdmin();
 
+      function ownFamily() {
+        return signedIn() &&
+               get(/databases/$(database)/documents/families/$(code)).data.uid == request.auth.uid;
+      }
+
+      // Subscription payments: recorded by the parish office, seen by the family.
+      match /payments/{paymentId} {
+        allow read: if isAdmin() || ownFamily();
+        allow create: if isAdmin()
+            && request.resource.data.amount is number && request.resource.data.amount > 0
+            && request.resource.data.paidOn is timestamp;
+        allow delete: if isAdmin();
+      }
+
       // One document per signed-in member (ID = last 10 digits of their mobile) holding the
       // phone that is signed in. A login on another phone overwrites it; a password reset
       // (Cloud Function) deletes it. Either way the old phone notices and signs out.
       match /sessions/{mobile} {
-        function ownFamily() {
-          return signedIn() &&
-                 get(/databases/$(database)/documents/families/$(code)).data.uid == request.auth.uid;
-        }
         allow get, delete: if ownFamily();
         allow create, update: if ownFamily()
             && mobile.matches('[0-9]{10}')
@@ -71,6 +81,41 @@ service cloud.firestore {
             && request.resource.data.device.size() <= 64
             && request.resource.data.at == request.time;
       }
+    }
+
+    // ---------- Announcements (a Cloud Function pushes each new one to every phone) ----------
+    match /announcements/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Mass bookings and prayer requests ----------
+    function shortText(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    match /requests/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['type', 'code', 'uid', 'name', 'mobile', 'text', 'date', 'time', 'status', 'reply', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/families/$(request.resource.data.code)).data.uid == request.auth.uid
+          && request.resource.data.type in ['mass', 'prayer']
+          && shortText(request.resource.data.text, 500) && request.resource.data.text.size() > 0
+          && shortText(request.resource.data.name, 200)
+          && shortText(request.resource.data.mobile, 15)
+          && shortText(request.resource.data.date, 10)
+          && shortText(request.resource.data.time, 5)
+          && request.resource.data.status == 'new'
+          && request.resource.data.reply == ''
+          && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'answeredAt'])
+          && request.resource.data.status in ['new', 'accepted', 'declined', 'done']
+          && shortText(request.resource.data.reply, 500);
+      // A family may withdraw a request the office has not answered yet.
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
     }
 
     // ---------- Admin list ----------

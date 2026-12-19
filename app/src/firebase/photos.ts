@@ -21,7 +21,7 @@ export type PhotoSource = 'camera' | 'library';
  * Take or choose one photo. Returns a small JPEG's file URI, null if cancelled, or 'denied'
  * when camera access is off. Re-encoding also drops the photo's location data.
  */
-export async function pickPhoto(source: PhotoSource, aspect: [number, number]): Promise<string | null | 'denied'> {
+export async function pickPhoto(source: PhotoSource, aspect: [number, number], maxSide = MAX_SIDE): Promise<string | null | 'denied'> {
   if (source === 'camera') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) return 'denied';
@@ -34,7 +34,7 @@ export async function pickPhoto(source: PhotoSource, aspect: [number, number]): 
   if (!a) return null;
 
   const ctx = ImageManipulator.manipulate(a.uri);
-  if (Math.max(a.width, a.height) > MAX_SIDE) ctx.resize(a.width >= a.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
+  if (Math.max(a.width, a.height) > maxSide) ctx.resize(a.width >= a.height ? { width: maxSide } : { height: maxSide });
   const out = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.75 });
   return out.uri;
 }

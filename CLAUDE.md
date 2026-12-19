@@ -40,15 +40,18 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 - **Re-running `seed.js` overwrites** `config/church`, the seeded slides/events/activities and `SAC-0142` with `seed-data.js`, discarding edits made in the Firebase console, and resets passwords to those passed in.
 
 ## Decisions already made (don't revisit without asking)
-- **Cloud Firestore only** (no Realtime Database). Cloud Storage for images (Blaze plan). One Cloud Function only, `resetFamilyPassword` (`firebase-setup/functions/`, asia-south1), because only a server can change another user's password.
+- **Cloud Firestore only** (no Realtime Database). Cloud Storage for images (Blaze plan). Cloud Functions only where a server is required (`firebase-setup/functions/index.js`, asia-south1): `resetFamilyPassword`, `importFamilies` (Excel import; Firebase limits logins created per phone per hour) and `sendAnnouncement` (Firestore trigger, pushes to the FCM topics `news_ta` / `news_en`).
 - **Local, bundled:** UI strings, prayers (`src/content/prayers.ts`), verse-of-the-day list (`src/content/verses.ts`), church history text and "Est. 1912".
-- **Firestore (dynamic):** `config/church` (priest, contact, donation/bank/UPI, massSummary, schedule by day, novena), `slides`, `events`, `activities`, `families/{CODE}`, `admins/{uid}`. Every user-facing text field in the church content is `{ en, ta }`.
+- **Firestore (dynamic):** `config/church` (priest, contact, donation/bank/UPI, massSummary, schedule by day, novena), `slides`, `events`, `activities`, `families/{CODE}` (+ `payments`, `sessions`), `admins/{uid}`, `requests` (Mass bookings / prayer requests), `announcements`, `config/anbiyams` (names offered in the editor; not touched by the seed). Members carry `activities` (IDs from `activities`). Every user-facing text field in the church content is `{ en, ta }`.
 - **Login:** family code + mobile + password. Firebase Auth email/password with a hidden email: `CODE` → `code@family.stantonychurch.app`. The mobile may be the family's or any member's; it is checked against the Firestore record after sign-in and decides which member is signed in. The password is shared by the family.
 - **One phone per member:** `families/{CODE}/sessions/{mobile}` holds the latest login's `device` value; a phone with another value signs itself out silently.
 - **Admin** = has a doc at `admins/{uid}` (written only by the seed script or the console; rules block client writes).
 - **Never store passwords in Firestore** (rules reject a `password` field). Admins reset a family's password in the Editor (Cloud Function), which also deletes the family's sessions so every phone signs out. The optional default password is kept only in the admin phone's secure storage.
 - Daily 7 AM verse = local notifications (expo-notifications), next 30 days scheduled on app start. 8 AM greetings (birthday, wedding day, personal feast, church feasts in `src/content/feasts.ts`) are local too, only while a family member is signed in; their IDs start with `wish-`.
 - **Family/member photos are private:** Storage `families/{CODE}/…`, read with the user's own access (`useFamilyPhoto`), never through `getDownloadURL`/`useStorageUrl`. Any screen showing them calls `usePreventScreenCapture` and has no download. `downloadable` on `TapImage` is for church/event pictures only.
+- **Excel import:** `src/utils/xlsx.ts` (own reader/writer on fflate) and `importSheet.ts` (columns, checks, template). Families already saved are never changed by an import.
+- **Simple UI (user's rule: nothing may look clumsy; used by ordinary parishioners):** at most three short items in a row, compact rather than oversized, nothing cut off in Tamil. Use `Segments` / `Select` from `adminUi.tsx`, not scrolling rows of pills. Home keeps the small row of three (Today's Prayer, Novena, Donate); Book a Mass is on the Prayer page (user's choice). Admins get one card that opens `AdminScreen`.
+- **Admin screens** (listed on `AdminScreen`): Directory (by anbiyam / activity / due), Import, Requests, Announcements, Content (events, slides, timings, activities). Screens with family data call `usePreventScreenCapture`.
 - **Analytics:** `src/utils/analytics.ts`. Screens are sent by route name only; never send names, mobiles, family codes or route params.
 - UPI QR is generated on the phone from `donation.upiId`.
 - Demo-accounts panel from the prototype was removed (it exposed passwords).
@@ -65,6 +68,7 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 **Navigation:** a native stack (Reader, Settings, Login, Profile, Editor) over five bottom tabs; param types in `src/navigation/types.ts`.
 
 **Changes that must be made in more than one place:**
+- New Member/Family fields: also `cleanMember` in `functions/index.js` and the columns in `importSheet.ts`.
 - Code ↔ email mapping: `app/src/firebase/authHelpers.ts` and `firebase-setup/scripts/auth-helpers.js`.
 - Firestore document shapes: `app/src/firebase/types.ts`, `firebase-setup/scripts/seed-data.js`, and for families (and members) also `familyFromDoc` (`fs.ts`), `saveFamily` (`families.ts`) and `validFamily` in `firestore.rules`.
 - UI strings: `app/src/i18n/en.ts` defines the `Strings` type; `ta.ts` must have the same keys.
@@ -76,9 +80,11 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 - Firestore stores Storage *paths* (`slides/welcome.jpg`); `useStorageUrl` resolves them and screens fall back to bundled images in `src/images.ts`.
 - Use `snapExists()` from `src/firebase/fs.ts` rather than `snap.exists` (method or property depending on the RNFB version).
 
-## Status (17 Dec 2026)
-- Firebase: data seeded, admin `ADMIN` and test family `SAC-0142` created, church photos uploaded. **Not yet deployed:** the new Firestore/Storage rules (sessions, family photos) and `resetFamilyPassword`. Family login in the current app code fails until they are. Google Analytics is not yet enabled in the console.
-- App: an earlier release build ran on an Android phone. iOS has not been built.
+## Status (18 Dec 2026)
+- Firebase: data seeded, admin `ADMIN` and test family `SAC-0142` created, church photos uploaded. Rules, indexes and `resetFamilyPassword` deployed 17 Dec 2026. Google Analytics is not yet enabled in the console.
+- App: release builds run on the user's OnePlus. Requests, announcements, payments, Excel import, directory and content editing were tested on an emulator against local emulators (18 Dec 2026); push delivery is untested (emulator had no FCM).
+- All rules and functions (incl. `importFamilies`, `sendAnnouncement`) deployed 19 Dec 2026.
+- iOS (parked): `ios/` generates (static frameworks, `forceStaticLinking` for RNFB, Analytics without the ad ID); `pod install` and a first build are still to do.
 - `npm run typecheck` reports 6 known errors: implicit `any` in `ChurchDataProvider.tsx` (3) and callback return types in `src/utils/speech.ts` (3).
 - `expo-system-ui` is not installed yet (`npx expo install expo-system-ui`).
 - Bank details, phone, email and map coordinates in `config/church` may still be placeholders (`FILL_ME`, or 0 for coordinates); the app hides them.
