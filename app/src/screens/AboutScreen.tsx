@@ -1,9 +1,7 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon } from '../components/Icon';
-import { Card, RoundButton, SectionTitle } from '../components/ui';
+import { Card, SectionTitle } from '../components/ui';
 import { TapImage } from '../components/TapImage';
 import { C, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
@@ -13,9 +11,9 @@ import { fill, pick } from '../i18n';
 import { IMG } from '../images';
 import type { TabScreenProps } from '../navigation/types';
 
-export default function AboutScreen({ navigation }: TabScreenProps<'About'>) {
+export default function AboutScreen(_: TabScreenProps<'About'>) {
   const { t, lang } = useSettings();
-  const insets = useSafeAreaInsets();
+  const [more, setMore] = useState(false);
   const { config, activities } = useChurchData();
   const priest = config?.priest;
   const priestUrl = useStorageUrl(priest?.photoPath);
@@ -36,17 +34,17 @@ export default function AboutScreen({ navigation }: TabScreenProps<'About'>) {
             <Rect x="0" y="0" width="1" height="1" fill="url(#fade)" />
           </Svg>
         </TapImage>
-        <View style={{ position: 'absolute', top: insets.top + 8, right: 16 }}>
-          <RoundButton label={t.settings} bg={C.bgTranslucent} onPress={() => navigation.navigate('Settings')}>
-            <Icon name="gear" size={22} color={C.accent} />
-          </RoundButton>
-        </View>
       </View>
 
       <View style={{ paddingHorizontal: 20, marginTop: -30 }}>
         <Text style={[{ fontSize: 12, color: C.accent }, sans(lang, 800)]}>{t.est}</Text>
         <Text style={[{ fontSize: 26, lineHeight: 33, color: C.text, marginTop: 2 }, serif(lang)]}>{t.history}</Text>
-        <Text style={[{ fontSize: 14, lineHeight: 24, color: C.textSoft, marginTop: 8 }, sans(lang)]}>{t.historyText}</Text>
+        {(more ? t.historyText : t.historyText.slice(0, 1)).map((para, i) => (
+          <Text key={i} numberOfLines={more ? undefined : 4} style={[{ fontSize: 14, lineHeight: 24, color: C.textSoft, marginTop: 8 }, sans(lang)]}>{para}</Text>
+        ))}
+        <Pressable onPress={() => setMore(!more)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
+          <Text style={[{ fontSize: 13.5, color: C.accent }, sans(lang, 800)]}>{more ? t.readLess : t.readMore}</Text>
+        </Pressable>
       </View>
 
       {!!priestName && (

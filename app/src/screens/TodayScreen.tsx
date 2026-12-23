@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { GlowCard } from '../components/GlowCard';
 import { Icon, PauseIcon, PlayIcon } from '../components/Icon';
-import { Card, SectionTitle } from '../components/ui';
+import { Card, SectionTitle, TopBar } from '../components/ui';
 import { ShareVerseModal } from '../components/ShareVerseModal';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
@@ -36,8 +36,9 @@ export default function TodayScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 20 }}>
+      <TopBar border={false} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}>
+        <View style={{ paddingTop: 4, paddingHorizontal: 20 }}>
           <Text style={[{ fontSize: 12.5, color: C.accent }, sans(lang, 800)]}>{`${t.days[dow]}, ${now.getDate()} ${t.months[now.getMonth()]}`}</Text>
           <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text, marginTop: 4 }, serif(lang)]}>{t.todayTitle}</Text>
         </View>
@@ -67,7 +68,7 @@ export default function TodayScreen() {
         </Card>
 
         <View style={s.novena}>
-          <View style={s.cross}><Text style={[{ fontSize: 18, color: C.goldLight }, latin(700)]}>✝</Text></View>
+          <View style={s.cross}><Text style={[{ fontSize: 18, color: C.goldLight }, latin(700)]}>{'✝\uFE0E'}</Text></View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[{ fontSize: 14.5, color: C.text }, sans(lang, 800)]}>{novenaLine}</Text>
             <Text style={[{ fontSize: 12.5, color: C.textMid, marginTop: 2 }, sans(lang)]}>{fill(t.novenaTime, { time: fmtTime(novena.time, lang) })}</Text>

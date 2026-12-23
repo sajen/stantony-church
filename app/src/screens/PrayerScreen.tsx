@@ -4,15 +4,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlowCard } from '../components/GlowCard';
 import { Icon } from '../components/Icon';
 import { TapImage } from '../components/TapImage';
+import { RoundButton } from '../components/ui';
 import { C, latin, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { useAuth } from '../firebase/AuthProvider';
-import { prayersIn, type PrayerGroup } from '../content/prayers';
+import { prayersIn, prayerText, preview, type PrayerGroup } from '../content/prayers';
 import { IMG } from '../images';
 import type { TabScreenProps } from '../navigation/types';
 
 export default function PrayerScreen({ navigation, route }: TabScreenProps<'Prayer'>) {
-  const { t, lang } = useSettings();
+  const { t, lang, plang } = useSettings();
   const { status } = useAuth();
   const insets = useSafeAreaInsets();
   const [group, setGroup] = useState<PrayerGroup>('catholic');
@@ -30,8 +31,16 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
       <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 12 }}>
-        <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.prayers}</Text>
-        <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.prayersSub}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.prayers}</Text>
+            <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.prayersSub}</Text>
+          </View>
+          {/* Songs: here for now; the user will decide the final place. */}
+          <RoundButton label={t.songs} onPress={() => navigation.navigate('Songs')}>
+            <Icon name="music" size={21} color={C.accent} />
+          </RoundButton>
+        </View>
         <View style={s.segment}>
           {([['catholic', t.catholic], ['antony', t.antony]] as const).map(([k, label]) => {
             const on = group === k;
@@ -54,9 +63,9 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
         <Pressable
           onPress={() => (status === 'family' ? navigation.navigate('Requests') : navigation.navigate('Login', { next: 'Requests' }))}
           accessibilityRole="button"
-          style={({ pressed }) => [s.item, { marginHorizontal: 16, marginTop: 4, marginBottom: 12 }, pressed && { transform: [{ scale: 0.98 }] }]}
+          style={({ pressed }) => [s.item, s.book, pressed && { transform: [{ scale: 0.98 }] }]}
         >
-          <View style={s.num}><Icon name="mass" size={20} color={C.accent} /></View>
+          <View style={[s.num, { backgroundColor: C.card }]}><Icon name="mass" size={20} color={C.accent} /></View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[{ fontSize: 15, color: C.text }, sans(lang, 700)]}>{t.r.short}</Text>
             <Text numberOfLines={1} style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{t.r.shortSub}</Text>
@@ -78,7 +87,9 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
       )}
 
       <View style={{ paddingHorizontal: 16, paddingTop: 4, gap: 10 }}>
-        {list.map((p, i) => (
+        {list.map((p, i) => {
+          const [title, paras] = prayerText(p, plang);
+          return (
           <Pressable
             key={p.id}
             onPress={() => navigation.navigate('Reader', { id: p.id })}
@@ -86,12 +97,13 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
           >
             <View style={s.num}><Text style={[{ fontSize: 16, color: C.accent }, latin(700)]}>{i + 1}</Text></View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[{ fontSize: 15, color: C.text }, sans(lang, 700)]}>{p[lang][0]}</Text>
-              <Text numberOfLines={1} style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(lang)]}>{p[lang][1][0]}</Text>
+              <Text style={[{ fontSize: 15, color: C.text }, sans(p.en ? plang : 'ta', 700)]}>{title}</Text>
+              <Text numberOfLines={1} style={[{ fontSize: 12.5, color: C.muted, marginTop: 2 }, sans(p.en ? plang : 'ta')]}>{preview(paras)}</Text>
             </View>
             <Text style={{ color: C.faint, fontSize: 22 }}>›</Text>
           </Pressable>
-        ))}
+          );
+        })}
       </View>
     </ScrollView>
   );
@@ -102,5 +114,7 @@ const s = StyleSheet.create({
   segBtn: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   segOn: { backgroundColor: C.card, elevation: 1, shadowColor: C.shadow, shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border, padding: 14, minHeight: 68 },
+  // Book a Mass: a warm tint so it stands apart from the prayer list.
+  book: { marginHorizontal: 16, marginTop: 4, marginBottom: 12, backgroundColor: C.soft, borderColor: C.goldLine },
   num: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' }
 });

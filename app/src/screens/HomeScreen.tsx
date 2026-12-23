@@ -102,7 +102,8 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
         {/* Quick actions */}
         <View style={s.quickRow}>
           {[
-            { glyph: '✝', label: t.quick.today, go: () => navigation.navigate('Today') },
+            { glyph: '✝\uFE0E', // FE0E: iOS would draw a colour emoji
+              label: t.quick.today, go: () => navigation.navigate('Today') },
             { glyph: 'அ', label: t.quick.novena, go: () => navigation.navigate('Prayer', { group: 'antony' }) },
             { glyph: '₹', label: t.quick.donate, go: () => navigation.navigate('Contact') }
           ].map((q) => (

@@ -15,7 +15,7 @@ const church = {
     email: 'FILL_ME',                   // e.g. 'office@stantonychurch.in'
     address: {
       en: 'St. Antony Church, Church Street, Chennai – 600001',
-      ta: 'புனித அந்தோனியார் ஆலயம், சர்ச் தெரு, சென்னை – 600001'
+      ta: 'புனித அந்தோணியார் ஆலயம், சர்ச் தெரு, சென்னை – 600001'
     },
     hours: {
       en: 'Mon–Sat · 9 AM – 1 PM, 4 – 7 PM',
@@ -50,7 +50,7 @@ const church = {
     ],
     tue: [
       { time: '06:00', title: { en: 'Holy Mass', ta: 'திருப்பலி' } },
-      { time: '17:30', title: { en: 'Novena to St. Antony', ta: 'அந்தோனியார் நவநாள்' } },
+      { time: '17:30', title: { en: 'Novena to St. Antony', ta: 'அந்தோணியார் நவநாள்' } },
       { time: '18:30', title: { en: 'Holy Mass & Blessing', ta: 'திருப்பலி & ஆசீர்' } }
     ],
     sat: [
@@ -69,9 +69,9 @@ const church = {
 const slides = [
   { id: 'welcome', order: 1, active: true, imagePath: 'slides/welcome.jpg',
     title: { en: 'Welcome Home', ta: 'அன்புடன் வரவேற்கிறோம்' },
-    subtitle: { en: 'A parish family under the care of St. Antony', ta: 'புனித அந்தோனியாரின் பாதுகாவலில் ஒரு பங்குக் குடும்பம்' } },
+    subtitle: { en: 'A parish family under the care of St. Antony', ta: 'புனித அந்தோணியாரின் பாதுகாவலில் ஒரு பங்குக் குடும்பம்' } },
   { id: 'feast', order: 2, active: true, imagePath: 'slides/feast.jpg',
-    title: { en: 'Feast of St. Antony', ta: 'புனித அந்தோனியார் திருவிழா' },
+    title: { en: 'Feast of St. Antony', ta: 'புனித அந்தோணியார் திருவிழா' },
     subtitle: { en: 'Celebrated every June 13', ta: 'ஒவ்வொரு ஆண்டும் ஜூன் 13' } },
   { id: 'novena', order: 3, active: true, imagePath: 'slides/novena.jpg',
     title: { en: 'Tuesday Novena', ta: 'செவ்வாய் நவநாள்' },
@@ -86,7 +86,7 @@ const events = [
     title: { en: 'Christmas Vigil Mass', ta: 'கிறிஸ்து பிறப்பு திருவிழிப்புத் திருப்பலி' },
     detail: { en: '11:30 PM · Carols from 11:00 PM', ta: 'இரவு 11:30 · கீதங்கள் 11:00 முதல்' } },
   { id: 'feast-2027', active: true, date: ist('2027-06-13T18:00:00'),
-    title: { en: 'Feast of St. Antony', ta: 'புனித அந்தோனியார் திருவிழா' },
+    title: { en: 'Feast of St. Antony', ta: 'புனித அந்தோணியார் திருவிழா' },
     detail: { en: 'Solemn Mass & car procession', ta: 'பெருவிழாத் திருப்பலி & தேர்ப் பவனி' } }
 ];
 

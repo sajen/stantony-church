@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View, type LayoutChangeEvent } from 'react-native';
-import { TopBar, Card } from '../components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card } from '../components/ui';
+import { Segments } from '../components/adminUi';
 import { C, latin, sans, serif } from '../theme';
-import { FONT_MAX, FONT_MIN, useSettings } from '../state/SettingsProvider';
+import { FONT_MAX, FONT_MIN, useSettings, type PrayerLang } from '../state/SettingsProvider';
 import { useToast } from '../state/ToastProvider';
 import { STRINGS, type Lang } from '../i18n';
 import { cancelDailyVerse, ensurePermission, scheduleDailyVerse } from '../utils/notifications';
 
 export default function SettingsScreen() {
-  const { t, lang, font, notif, news, setLang, setFont, setNotif, setNews } = useSettings();
+  const { t, lang, prayerLang, font, notif, news, setLang, setPrayerLang, setFont, setNotif, setNews } = useSettings();
+  const insets = useSafeAreaInsets();
   const toast = useToast();
   const [trackW, setTrackW] = useState(1);
 
@@ -37,10 +40,11 @@ export default function SettingsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <TopBar title={t.settings} />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, gap: 14, paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, gap: 14, paddingBottom: 30 }}>
+        <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text, paddingHorizontal: 4 }, serif(lang)]}>{t.settings}</Text>
         <Card style={s.box}>
-          <Text style={[s.h, sans(lang, 800)]}>{t.language}</Text>
+          <Text style={[s.h, sans(lang, 800)]}>{t.appLanguage}</Text>
+          <Text style={[s.sub, sans(lang)]}>{t.appLanguageSub}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
             {([['ta', 'தமிழ்', 'Tamil'], ['en', 'English', 'ஆங்கிலம்']] as const).map(([k, label, sub]) => {
               const on = lang === k;
@@ -53,6 +57,16 @@ export default function SettingsScreen() {
               );
             })}
           </View>
+        </Card>
+
+        <Card style={s.box}>
+          <Text style={[s.h, sans(lang, 800)]}>{t.prayerLanguage}</Text>
+          <Text style={[s.sub, { marginBottom: 12 }, sans(lang)]}>{t.prayerLanguageSub}</Text>
+          <Segments<PrayerLang>
+            options={[['app', t.sameAsApp], ['ta', 'தமிழ்'], ['en', 'English']]}
+            value={prayerLang}
+            onChange={setPrayerLang}
+          />
         </Card>
 
         <Card style={s.box}>
@@ -120,6 +134,7 @@ export default function SettingsScreen() {
 const s = StyleSheet.create({
   box: { borderRadius: 20, padding: 16 },
   h: { fontSize: 14.5, color: C.text },
+  sub: { fontSize: 12.5, lineHeight: 18, color: C.muted, marginTop: 2 },
   langBtn: { flex: 1, minHeight: 56, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', gap: 1 },
   sample: { marginVertical: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: C.bg, borderRadius: 12 },
   sizeBtn: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },

@@ -9,13 +9,14 @@ export type TabParamList = {
   Prayer: { group?: PrayerGroup } | undefined;
   Contact: undefined;
   About: undefined;
-  Today: undefined;
+  Settings: undefined;
 };
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   Reader: { id: string };
-  Settings: undefined;
+  Today: undefined;
+  Songs: undefined;
   Login: { next?: 'Requests' } | undefined;
   Profile: { code: string };
   Admin: undefined;

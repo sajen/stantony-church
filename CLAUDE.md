@@ -41,7 +41,7 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 
 ## Decisions already made (don't revisit without asking)
 - **Cloud Firestore only** (no Realtime Database). Cloud Storage for images (Blaze plan). Cloud Functions only where a server is required (`firebase-setup/functions/index.js`, asia-south1): `resetFamilyPassword`, `importFamilies` (Excel import; Firebase limits logins created per phone per hour) and `sendAnnouncement` (Firestore trigger, pushes to the FCM topics `news_ta` / `news_en`).
-- **Local, bundled:** UI strings, prayers (`src/content/prayers.ts`), verse-of-the-day list (`src/content/verses.ts`), church history text and "Est. 1912".
+- **Local, bundled:** UI strings, prayers and songs (`src/content/prayers.ts`), verse-of-the-day list (`src/content/verses.ts`), church history (`historyText` in the i18n files) and "Since 1979". The St. Antony prayers, rosary, litany, songs and history are copied exactly from the parish booklet "புனித அந்தோணியார் புகழ்மாலை" (user's rule: Tamil exactly as printed, misprints included); the English is our own translation. Songs are Tamil only. In the rosary, "அருள்" means the St. Antony prayer "அருள் மிகப்பெற்ற புனித அந்தோணியாரே வாழ்க" (English: Hail St. Antony), not the Hail Mary.
 - **Firestore (dynamic):** `config/church` (priest, contact, donation/bank/UPI, massSummary, schedule by day, novena), `slides`, `events`, `activities`, `families/{CODE}` (+ `payments`, `sessions`), `admins/{uid}`, `requests` (Mass bookings / prayer requests), `announcements`, `config/anbiyams` (names offered in the editor; not touched by the seed). Members carry `activities` (IDs from `activities`). Every user-facing text field in the church content is `{ en, ta }`.
 - **Login:** family code + mobile + password. Firebase Auth email/password with a hidden email: `CODE` → `code@family.stantonychurch.app`. The mobile may be the family's or any member's; it is checked against the Firestore record after sign-in and decides which member is signed in. The password is shared by the family.
 - **One phone per member:** `families/{CODE}/sessions/{mobile}` holds the latest login's `device` value; a phone with another value signs itself out silently.
@@ -50,14 +50,14 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 - Daily 7 AM verse = local notifications (expo-notifications), next 30 days scheduled on app start. 8 AM greetings (birthday, wedding day, personal feast, church feasts in `src/content/feasts.ts`) are local too, only while a family member is signed in; their IDs start with `wish-`.
 - **Family/member photos are private:** Storage `families/{CODE}/…`, read with the user's own access (`useFamilyPhoto`), never through `getDownloadURL`/`useStorageUrl`. Any screen showing them calls `usePreventScreenCapture` and has no download. `downloadable` on `TapImage` is for church/event pictures only.
 - **Excel import:** `src/utils/xlsx.ts` (own reader/writer on fflate) and `importSheet.ts` (columns, checks, template). Families already saved are never changed by an import.
-- **Simple UI (user's rule: nothing may look clumsy; used by ordinary parishioners):** at most three short items in a row, compact rather than oversized, nothing cut off in Tamil. Use `Segments` / `Select` from `adminUi.tsx`, not scrolling rows of pills. Home keeps the small row of three (Today's Prayer, Novena, Donate); Book a Mass is on the Prayer page (user's choice). Admins get one card that opens `AdminScreen`.
+- **Simple UI (user's rule: nothing may look clumsy; used by ordinary parishioners):** at most three short items in a row, compact rather than oversized, nothing cut off in Tamil. Use `Segments` / `Select` from `adminUi.tsx`, not scrolling rows of pills. Home keeps the small row of three (Today's Prayer, Novena, Donate); Book a Mass is on the Prayer page in a tinted card (user's choice). The Prayer page has two tabs (Catholic Prayers, St. Antony) and a music button in its header that opens `SongsScreen` (temporary place; the user will decide where songs go). Songs are left-aligned like prayers. The reader's ⚙ sheet sets text size and the language for that prayer only. Admins get one card that opens `AdminScreen`.
 - **Admin screens** (listed on `AdminScreen`): Directory (by anbiyam / activity / due), Import, Requests, Announcements, Content (events, slides, timings, activities). Screens with family data call `usePreventScreenCapture`.
 - **Analytics:** `src/utils/analytics.ts`. Screens are sent by route name only; never send names, mobiles, family codes or route params.
 - UPI QR is generated on the phone from `donation.upiId`.
 - Demo-accounts panel from the prototype was removed (it exposed passwords).
 
 ## Architecture
-**Providers** (`App.tsx`): Settings → Toast → Auth → ChurchData → navigator. Screens get everything from hooks: `useSettings()` (language, `t` strings, prayer font size, notification toggle; saved in AsyncStorage), `useAuth()`, `useChurchData()`.
+**Providers** (`App.tsx`): Settings → Toast → Auth → ChurchData → navigator. Screens get everything from hooks: `useSettings()` (app language, prayer language `prayerLang` (`'app' | 'ta' | 'en'`, resolved as `plang`), `t` strings, prayer font size, notification toggles; saved in AsyncStorage), `useAuth()`, `useChurchData()`.
 
 **Church content** is read by `ChurchDataProvider` through `onSnapshot` listeners that run for the whole app session, so console edits appear live and the Firestore cache covers offline use. Only `events` and `slides` are filtered by `active`. Query changes there may need a matching entry in `firestore.indexes.json`.
 
@@ -65,7 +65,7 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 
 **Admin creates a family** (`src/firebase/families.ts`): the login is created on a *secondary* Firebase app instance so the admin stays signed in, then `families/{CODE}` is written with the new `uid`; if that write fails the new login is deleted.
 
-**Navigation:** a native stack (Reader, Settings, Login, Profile, Editor) over five bottom tabs; param types in `src/navigation/types.ts`.
+**Navigation:** a native stack (Reader, Today, Login, Profile, Admin screens, Editor) over five bottom tabs (Home, Prayer, Contact, About, Settings; Today opens from the Home cards); param types in `src/navigation/types.ts`.
 
 **Changes that must be made in more than one place:**
 - New Member/Family fields: also `cleanMember` in `functions/index.js` and the columns in `importSheet.ts`.
@@ -84,12 +84,14 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 - Firebase: data seeded, admin `ADMIN` and test family `SAC-0142` created, church photos uploaded. Rules, indexes and `resetFamilyPassword` deployed 17 Dec 2026. Google Analytics is not yet enabled in the console.
 - App: release builds run on the user's OnePlus. Requests, announcements, payments, Excel import, directory and content editing were tested on an emulator against local emulators (18 Dec 2026); push delivery is untested (emulator had no FCM).
 - All rules and functions (incl. `importFamilies`, `sendAnnouncement`) deployed 19 Dec 2026.
-- iOS (parked): `ios/` generates (static frameworks, `forceStaticLinking` for RNFB, Analytics without the ad ID); `pod install` and a first build are still to do.
+- iOS: first simulator build done 19 Dec 2026 (Release, Xcode 26.6); public pages, admin login, directory and Excel import checked on an iPhone 17 simulator. Not yet done: a real iPhone, push (needs an APNs key uploaded to Firebase), screenshot blocking on iOS, signing with an Apple Developer account.
 - `npm run typecheck` reports 6 known errors: implicit `any` in `ChurchDataProvider.tsx` (3) and callback return types in `src/utils/speech.ts` (3).
 - `expo-system-ui` is not installed yet (`npx expo install expo-system-ui`).
 - Bank details, phone, email and map coordinates in `config/church` may still be placeholders (`FILL_ME`, or 0 for coordinates); the app hides them.
 
 ## Working notes
+- iOS build from a terminal: `npx expo prebuild -p ios --no-install`, then in `app/ios` `LANG=en_US.UTF-8 pod install` (add `--repo-update` if specs are missing), then `xcodebuild -workspace StAntonyChurch.xcworkspace -scheme StAntonyChurch -configuration Release -sdk iphonesimulator …`. Started by the Claude app's own simulator build tool, `xcodebuild` hung on opening `~/Desktop`; from the shell it works.
+- iOS draws some symbols as colour emoji: follow `✝` with `\uFE0E`.
 - Generated `app/android/app/google-services.json` is read-only: `chmod u+w` it before `expo prebuild`, or prebuild fails.
 - The office network (Zscaler) re-signs HTTPS: Gradle may need a truststore with its root certificate (`-Djavax.net.ssl.trustStore=…`), Node tools `NODE_OPTIONS=--use-system-ca`.
 - `service-account.json` in `firebase-setup/` is a secret: never commit, print or upload it. The root `.gitignore` excludes it.

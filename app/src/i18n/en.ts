@@ -7,7 +7,7 @@ const en = {
   viewImage: 'View full image',
   close: 'Close',
   download: 'Download image',
-  tabs: { home: 'Home', prayer: 'Prayer', contact: 'Contact', about: 'About', today: 'Today' },
+  tabs: { home: 'Home', prayer: 'Prayer', contact: 'Contact', about: 'About', settings: 'Settings' },
 
   // Home
   verseOfDay: 'Verse of the Day',
@@ -25,6 +25,11 @@ const en = {
   antonyBlurb: 'Patron of lost things. Feast day June 13. Novena every Tuesday.',
   groupCatholic: 'Catholic Prayer',
   groupAntony: 'St. Antony',
+  songs: 'Songs',
+  groupSongs: 'Song',
+  prayerOptions: 'Reading options',
+  thisPrayer: 'Language for this prayer',
+  tamilOnly: 'Songs are in Tamil only.',
   listen: 'Listen',
   playing: 'Playing…',
 
@@ -54,10 +59,15 @@ const en = {
   directions: 'Directions',
 
   // About (history is fixed, so it lives here and not in Firebase)
-  est: 'Est. 1912',
+  est: 'Since 1979',
   history: 'Our History',
-  historyText:
-    'What began as a small thatched chapel built by families devoted to St. Antony grew, through generations of faith, into the parish church that stands today. The present church was consecrated in 1958, and the shrine continues to welcome pilgrims every Tuesday.',
+  historyText: [
+    "Since 1979, St. Antony's Church at Ramesh Nagar, West Tambaram, has been a vessel of grace that never runs dry, pleading for the people of God around Tambaram and obtaining countless miracles from Jesus, the Son of God. For the spiritual growth of the poor and humble people of Ranganathapuram, Kasturibai Nagar, Malayadivaram, Ramesh Nagar, Pulikoradu, Burma Colony and Kadapperi, Rev. Fr. Joseph Thaiparambil, then parish priest of Our Lady of Fatima Church, Tambaram, built St. Antony's Church as a thatched chapel. Sunday Masses and other spiritual needs were served in this thatched chapel under the protection of St. Antony. Because the church stood in the catchment area of the lake, it fell down twice. With the help of the people, Fr. Joseph Thaiparambil rebuilt the thatched chapel as a small brick church. In 2004, the church's silver jubilee year, under the supervision of Fr. E. Arulappa, then parish priest of Tambaram, the church was extended and renovated through the hard work of Fr. Thaddeus and Fr. John Benjamin and the sacrifice of the people.",
+    "Granting the long-standing request of the people, Most Rev. A. Neethinathan, Bishop of the Diocese of Chingleput, raised the church to a quasi-parish on 25 July 2021 and appointed Rev. Fr. Selvam Rayappan as its first parish priest. Under the protection of the new parish's patron, the church is growing in many ways: among them the miracle grotto in the church grounds, the 53-foot miracle flagpole, and the renewed church and grounds. Seeing the church's growth and spiritual awakening, the Bishop raised it from a quasi-parish to a full parish on 10 June 2022.",
+    "Seeking the intercession and miracles of St. Antony, worker of countless miracles, many devotees of every faith come to this church every Tuesday, and especially on the first Tuesday of the month, to ask for favours and to give thanks for favours received. Because the prayers of those who ask for the gift of a child or a marriage partner are heard, many come here to kneel before the miracle grotto, to pray for these favours and to give thanks."
+  ],
+  readMore: 'Read more',
+  readLess: 'Show less',
   priest: 'Parish Priest',
   since: 'Serving since {year}',
   activities: 'Church Activities',
@@ -66,6 +76,11 @@ const en = {
   settings: 'Settings',
   language: 'Language',
   textSize: 'Text size',
+  appLanguage: 'App language',
+  appLanguageSub: 'Changes the language of the whole app',
+  prayerLanguage: 'Prayer language',
+  prayerLanguageSub: 'The language prayers open in',
+  sameAsApp: 'Same as app',
   sample: 'Hail Mary, full of grace, the Lord is with thee.',
   notif: 'Daily verse notification',
   notifTime: 'Every day at 7:00 AM',

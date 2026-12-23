@@ -17,6 +17,7 @@ import ContactScreen from '../screens/ContactScreen';
 import AboutScreen from '../screens/AboutScreen';
 import TodayScreen from '../screens/TodayScreen';
 import ReaderScreen from '../screens/ReaderScreen';
+import SongsScreen from '../screens/SongsScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -32,10 +33,10 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const TAB_ICONS: Record<keyof TabParamList, IconName> = {
-  Home: 'home', Prayer: 'prayer', Contact: 'contact', About: 'about', Today: 'today'
+  Home: 'home', Prayer: 'prayer', Contact: 'contact', About: 'about', Settings: 'gear'
 };
-const TAB_KEYS: Record<keyof TabParamList, 'home' | 'prayer' | 'contact' | 'about' | 'today'> = {
-  Home: 'home', Prayer: 'prayer', Contact: 'contact', About: 'about', Today: 'today'
+const TAB_KEYS: Record<keyof TabParamList, 'home' | 'prayer' | 'contact' | 'about' | 'settings'> = {
+  Home: 'home', Prayer: 'prayer', Contact: 'contact', About: 'about', Settings: 'settings'
 };
 
 function Tabs() {
@@ -73,7 +74,7 @@ function Tabs() {
       <Tab.Screen name="Prayer" component={PrayerScreen} />
       <Tab.Screen name="Contact" component={ContactScreen} />
       <Tab.Screen name="About" component={AboutScreen} />
-      <Tab.Screen name="Today" component={TodayScreen} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );
 }
@@ -96,7 +97,8 @@ export default function RootNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="Reader" component={ReaderScreen} />
-        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Today" component={TodayScreen} />
+        <Stack.Screen name="Songs" component={SongsScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Profile" component={ProfileScreen} />
         <Stack.Screen name="Admin" component={AdminScreen} />
