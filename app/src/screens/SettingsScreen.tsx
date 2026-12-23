@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '../components/ui';
 import { Segments } from '../components/adminUi';
@@ -8,10 +8,12 @@ import { FONT_MAX, FONT_MIN, useSettings, type PrayerLang } from '../state/Setti
 import { useToast } from '../state/ToastProvider';
 import { STRINGS, type Lang } from '../i18n';
 import { cancelDailyVerse, ensurePermission, scheduleDailyVerse } from '../utils/notifications';
+import { READ_MAX, useWide } from '../web/layout';
 
 export default function SettingsScreen() {
   const { t, lang, prayerLang, font, notif, news, setLang, setPrayerLang, setFont, setNotif, setNews } = useSettings();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const toast = useToast();
   const [trackW, setTrackW] = useState(1);
 
@@ -40,7 +42,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, gap: 14, paddingBottom: 30 }}>
+      <ScrollView contentContainerStyle={[{ padding: 16, paddingTop: wide ? 32 : insets.top + 16, gap: 14, paddingBottom: 30 }, wide && { width: '100%', maxWidth: READ_MAX, alignSelf: 'center' }]}>
         <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text, paddingHorizontal: 4 }, serif(lang)]}>{t.settings}</Text>
         <Card style={s.box}>
           <Text style={[s.h, sans(lang, 800)]}>{t.appLanguage}</Text>
@@ -99,6 +101,8 @@ export default function SettingsScreen() {
           </View>
         </Card>
 
+        {/* Notifications are phone-only; the website has no switches for them. */}
+        {Platform.OS !== 'web' && (<>
         <Card style={[s.box, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[s.h, { lineHeight: 20 }, sans(lang, 800)]}>{t.notif}</Text>
@@ -126,6 +130,7 @@ export default function SettingsScreen() {
             ios_backgroundColor={C.track}
           />
         </Card>
+        </>)}
       </ScrollView>
     </View>
   );

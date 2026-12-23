@@ -1,7 +1,7 @@
 // Admin: create many families from an Excel sheet. Logins and records are made by the
 // importFamilies Cloud Function; families already saved are never changed.
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -18,6 +18,7 @@ import { loadDefaultPassword } from '../firebase/session';
 import { parseFamilies, SheetError, templateFile, type ImportFamily, type ParsedImport } from '../utils/importSheet';
 import { fromBase64, toBase64 } from '../utils/base64';
 import { track } from '../utils/analytics';
+import { downloadBlob } from '../utils/download';
 import { count, fill } from '../i18n';
 import type { RootScreenProps } from '../navigation/types';
 
@@ -49,6 +50,10 @@ export default function ImportScreen({ navigation }: RootScreenProps<'Import'>) 
   const template = async () => {
     setErr('');
     try {
+      if (Platform.OS === 'web') {
+        downloadBlob(new Blob([templateFile(activities) as BlobPart], { type: XLSX }), 'st-antony-families.xlsx');
+        return;
+      }
       const path = `${FileSystem.cacheDirectory}st-antony-families.xlsx`;
       await FileSystem.writeAsStringAsync(path, toBase64(templateFile(activities)), { encoding: 'base64' });
       await Sharing.shareAsync(path, { mimeType: XLSX, UTI: 'org.openxmlformats.spreadsheetml.sheet' });
@@ -63,13 +68,15 @@ export default function ImportScreen({ navigation }: RootScreenProps<'Import'>) 
     setParsed(null); setResults(null); setFile(f.name); setReading(true);
     try {
       if ((f.size || 0) > MAX_FILE) throw new SheetError('notExcel');
-      const data = await FileSystem.readAsStringAsync(f.uri, { encoding: 'base64' });
-      setParsed(parseFamilies(fromBase64(data), activities));
+      const bytes = Platform.OS === 'web' && f.file
+        ? new Uint8Array(await f.file.arrayBuffer())
+        : fromBase64(await FileSystem.readAsStringAsync(f.uri, { encoding: 'base64' }));
+      setParsed(parseFamilies(bytes, activities));
     } catch (e) {
       console.warn('[import]', (e as Error)?.message);
       setErr(e instanceof SheetError ? A.sheetError[e.key] : t.error);
     } finally {
-      FileSystem.deleteAsync(f.uri, { idempotent: true }).catch(() => {});   // the copy holds personal data
+      if (Platform.OS !== 'web') FileSystem.deleteAsync(f.uri, { idempotent: true }).catch(() => {});   // the copy holds personal data
       setReading(false);
     }
   };

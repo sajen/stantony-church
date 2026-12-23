@@ -1,4 +1,5 @@
 // Bottom sheet: verse rendered as a square card → share (WhatsApp etc.) or save to photos.
+import { sheetFrame } from '../web/layout';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
@@ -11,6 +12,7 @@ import { useSettings } from '../state/SettingsProvider';
 import { SHARE_BACKGROUNDS, randomShareBackground } from '../images';
 import { track } from '../utils/analytics';
 import { useToast } from '../state/ToastProvider';
+import { downloadBlob } from '../utils/download';
 
 export function ShareVerseModal({ visible, onClose, verse }: { visible: boolean; onClose: () => void; verse: { text: string; ref: string } }) {
   const { t, lang } = useSettings();
@@ -29,11 +31,24 @@ export function ShareVerseModal({ visible, onClose, verse }: { visible: boolean;
     setBg(randomShareBackground);
   }, [visible]);
 
-  const capture = () => captureRef(cardRef, { format: 'png', quality: 1, result: 'tmpfile' });
+  const capture = () => captureRef(cardRef, { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
+
+  /** Website: the phone's share sheet where the browser offers one (iPhone Safari), else a download. */
+  const webShare = async (share: boolean) => {
+    const blob = await (await fetch(await capture())).blob();
+    const file = new File([blob], 'st-antony-verse.png', { type: 'image/png' });
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+    if (share && nav.canShare?.({ files: [file] })) {
+      try { await nav.share({ files: [file] }); } catch { return; }   // closed by the user
+    } else downloadBlob(blob, file.name);
+    track('verse_share');
+    onClose();
+  };
 
   const doShare = async () => {
     setBusy('share');
     try {
+      if (Platform.OS === 'web') { await webShare(true); return; }
       const uri = await capture();
       await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: t.shareVerse, UTI: 'public.png' });
       track('verse_share');
@@ -48,6 +63,7 @@ export function ShareVerseModal({ visible, onClose, verse }: { visible: boolean;
   const doSave = async () => {
     setBusy('save');
     try {
+      if (Platform.OS === 'web') { await webShare(false); return; }
       const perm = await MediaLibrary.requestPermissionsAsync(true);
       if (!perm.granted) {
         // Android: we don't request gallery read access (Play policy), so fall back to the
@@ -116,7 +132,7 @@ export function ShareVerseModal({ visible, onClose, verse }: { visible: boolean;
 
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: C.backdrop, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 14, paddingHorizontal: 20 },
+  sheet: { ...sheetFrame, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 14, paddingHorizontal: 20 },
   handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.track, alignSelf: 'center', marginBottom: 14 },
   card: { width: 290, height: 290, paddingVertical: 26, paddingHorizontal: 24, borderRadius: 20, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: C.accent },
   photo: { position: 'absolute', top: 0, left: 0, width: 290, height: 290 },

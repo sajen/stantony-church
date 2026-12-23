@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,6 +14,7 @@ import { ChurchDataProvider } from './src/firebase/ChurchDataProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthProvider, useAuth } from './src/firebase/AuthProvider';
 import SplashOverlay from './src/components/SplashOverlay';
+import { WebFrame } from './src/web/WebFrame';
 import RootNavigator from './src/navigation/RootNavigator';
 import { cancelWishes, ensurePermission, scheduleDailyVerse, scheduleWishes } from './src/utils/notifications';
 import { syncAnnouncementTopic } from './src/utils/push';
@@ -74,7 +76,8 @@ function Root() {
   });
   const appReady = ready && (fontsLoaded || !!fontError);
 
-  const [splashDone, setSplashDone] = useState(false);
+  // The website opens straight away; the animated splash is for the phone app.
+  const [splashDone, setSplashDone] = useState(Platform.OS === 'web');
 
   return (
     <>
@@ -88,6 +91,7 @@ function Root() {
 export default function App() {
   return (
     <SafeAreaProvider>
+      <WebFrame>
       <SettingsProvider>
         <ToastProvider>
           <AuthProvider>
@@ -98,6 +102,7 @@ export default function App() {
           </AuthProvider>
         </ToastProvider>
       </SettingsProvider>
+      </WebFrame>
     </SafeAreaProvider>
   );
 }

@@ -9,19 +9,22 @@ import { useChurchData } from '../firebase/ChurchDataProvider';
 import { useStorageUrl } from '../firebase/useStorageUrl';
 import { fill, pick } from '../i18n';
 import { IMG } from '../images';
+import { Col, Columns, Page, useWide } from '../web/layout';
 import type { TabScreenProps } from '../navigation/types';
 
 export default function AboutScreen(_: TabScreenProps<'About'>) {
   const { t, lang } = useSettings();
   const [more, setMore] = useState(false);
+  const wide = useWide();
+  const g = wide ? 0 : 16;
   const { config, activities } = useChurchData();
   const priest = config?.priest;
   const priestUrl = useStorageUrl(priest?.photoPath);
   const priestName = pick(priest?.name, lang);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
-      <View style={{ height: 250 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: wide ? 48 : 24 }}>
+      <View style={{ height: wide ? 380 : 250 }}>
         <TapImage source={IMG.altar} downloadable containerStyle={StyleSheet.absoluteFill} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '45%' }}>
           <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 1 1">
             <Defs>
@@ -36,19 +39,24 @@ export default function AboutScreen(_: TabScreenProps<'About'>) {
         </TapImage>
       </View>
 
-      <View style={{ paddingHorizontal: 20, marginTop: -30 }}>
+      <Page>
+      <Columns gap={40}>
+      <Col flex={1.5}>
+      <View style={{ paddingHorizontal: wide ? 0 : 20, marginTop: wide ? 28 : -30 }}>
         <Text style={[{ fontSize: 12, color: C.accent }, sans(lang, 800)]}>{t.est}</Text>
         <Text style={[{ fontSize: 26, lineHeight: 33, color: C.text, marginTop: 2 }, serif(lang)]}>{t.history}</Text>
         {(more ? t.historyText : t.historyText.slice(0, 1)).map((para, i) => (
-          <Text key={i} numberOfLines={more ? undefined : 4} style={[{ fontSize: 14, lineHeight: 24, color: C.textSoft, marginTop: 8 }, sans(lang)]}>{para}</Text>
+          <Text key={i} numberOfLines={more ? undefined : wide ? 7 : 4} style={[{ fontSize: 14, lineHeight: 24, color: C.textSoft, marginTop: 8 }, sans(lang)]}>{para}</Text>
         ))}
         <Pressable onPress={() => setMore(!more)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
           <Text style={[{ fontSize: 13.5, color: C.accent }, sans(lang, 800)]}>{more ? t.readLess : t.readMore}</Text>
         </Pressable>
       </View>
 
+      </Col>
+      <Col>
       {!!priestName && (
-        <Card style={{ marginHorizontal: 16, marginTop: 20, borderRadius: 22, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+        <Card style={{ marginHorizontal: g, marginTop: wide ? 28 : 20, borderRadius: 22, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           <View style={{ width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center' }}>
             <TapImage source={priestUrl ? { uri: priestUrl } : IMG.priest} caption={priestName} style={{ width: 78, height: 78, borderRadius: 39 }} contentFit="cover" />
           </View>
@@ -61,7 +69,7 @@ export default function AboutScreen(_: TabScreenProps<'About'>) {
       )}
 
       {activities.length > 0 && (
-        <View style={{ paddingHorizontal: 16, paddingTop: 22 }}>
+        <View style={{ paddingHorizontal: g, paddingTop: 22 }}>
           <SectionTitle>{t.activities}</SectionTitle>
           <View style={{ gap: 8 }}>
             {activities.map((a) => (
@@ -76,6 +84,9 @@ export default function AboutScreen(_: TabScreenProps<'About'>) {
           </View>
         </View>
       )}
+      </Col>
+      </Columns>
+      </Page>
     </ScrollView>
   );
 }

@@ -109,7 +109,7 @@ export function DateField({ label, value, onChange, format = fmtYmd, initial }: 
         )}
       </View>
 
-      {open && Platform.OS === 'android' && (
+      {open && Platform.OS !== 'ios' && (
         <DateTimePicker value={temp} mode="date" maximumDate={new Date(2100, 0, 1)} onChange={onAndroidChange} />
       )}
       {Platform.OS === 'ios' && (

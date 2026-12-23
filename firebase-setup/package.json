@@ -9,7 +9,8 @@
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
     "emulators": "firebase emulators:start",
     "deploy:functions": "firebase deploy --only functions",
-    "test:rules": "firebase emulators:exec --only auth,firestore,storage,functions --project demo-stantony \"node --test test/rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only auth,firestore,storage,functions --project demo-stantony \"node --test test/rules.test.mjs\"",
+    "deploy:hosting": "rm -rf web-dist && cd ../app && npx expo export -p web --output-dir ../firebase-setup/web-dist && cd ../firebase-setup && firebase deploy --only hosting"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"

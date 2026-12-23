@@ -1,7 +1,7 @@
 // Private photos of families and members: shown in the app only, with no download button.
 // Screens that use these must also call usePreventScreenCapture().
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View, type StyleProp, type ImageStyle } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ImageStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Icon } from './Icon';
 import { Label } from './formFields';
@@ -21,7 +21,15 @@ export function FamilyPhoto({ path, version, caption, style, fallback = null }: 
 }
 
 /** Editor input for one optional photo. `picked`: a new local file, null = removed, undefined = unchanged. */
-export function PhotoField({ label, path, version, picked, onChange, aspect, publicUrl, maxSide }: {
+type PhotoFieldProps = Parameters<typeof PhotoFieldInner>[0];
+
+/** On the website only church pictures (publicUrl set) can be edited; family photos are not shown there. */
+export function PhotoField(props: PhotoFieldProps) {
+  if (Platform.OS === 'web' && props.publicUrl === undefined) return null;
+  return <PhotoFieldInner {...props} />;
+}
+
+function PhotoFieldInner({ label, path, version, picked, onChange, aspect, publicUrl, maxSide }: {
   label: string; path: string; version: number; picked: string | null | undefined;
   onChange: (uri: string | null) => void; aspect: [number, number];
   publicUrl?: string | null;   // set for church pictures, which are not private

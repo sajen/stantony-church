@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { sheetFrame } from '../web/layout';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RoundButton, TopBar } from '../components/ui';
@@ -107,6 +108,6 @@ const s = StyleSheet.create({
   sizeBtn: { width: 48, height: 44, borderRadius: 12, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   listen: { marginTop: 14, alignSelf: 'flex-start', height: 48, borderRadius: 999, paddingLeft: 8, paddingRight: 20, flexDirection: 'row', alignItems: 'center', gap: 10 },
   listenDot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  sheet: { backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, paddingHorizontal: 20 },
+  sheet: { ...sheetFrame, backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, paddingHorizontal: 20 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: C.track, marginBottom: 14 }
 });

@@ -1,6 +1,7 @@
 // Who is signed in on this phone, kept in the phone's secure storage (Keystore / Keychain).
 // A member may be signed in on one phone at a time: families/{CODE}/sessions/{mobile} holds
 // the `device` value of the latest login, and a phone whose value differs signs out.
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { digitsOnly, sameMobile } from './authHelpers';
 import type { Family, Member } from './types';
@@ -12,18 +13,26 @@ export type Session =
 const KEY = 'stantony.session';
 const DEFAULT_PASSWORD_KEY = 'stantony.defaultPassword';
 
+// The website keeps it in the browser's storage (no secure store there). It holds no password.
+const web = Platform.OS === 'web';
+const store = {
+  get: (k: string) => (web ? Promise.resolve(window.localStorage.getItem(k)) : SecureStore.getItemAsync(k)),
+  set: (k: string, v: string) => (web ? Promise.resolve(window.localStorage.setItem(k, v)) : SecureStore.setItemAsync(k, v)),
+  del: (k: string) => (web ? Promise.resolve(window.localStorage.removeItem(k)) : SecureStore.deleteItemAsync(k))
+};
+
 export async function loadSession(): Promise<Session | null> {
   try {
-    const raw = await SecureStore.getItemAsync(KEY);
+    const raw = await store.get(KEY);
     return raw ? (JSON.parse(raw) as Session) : null;
   } catch { return null; }
 }
-export const saveSession = (s: Session) => SecureStore.setItemAsync(KEY, JSON.stringify(s));
-export const clearSession = () => SecureStore.deleteItemAsync(KEY).catch(() => {});
+export const saveSession = (s: Session) => store.set(KEY, JSON.stringify(s));
+export const clearSession = () => store.del(KEY).catch(() => {});
 
-/** The parish's usual starting password, remembered only on this admin's phone. */
-export const loadDefaultPassword = () => SecureStore.getItemAsync(DEFAULT_PASSWORD_KEY).catch(() => null);
-export const saveDefaultPassword = (p: string) => SecureStore.setItemAsync(DEFAULT_PASSWORD_KEY, p);
+/** The parish's usual starting password, remembered only on this admin's phone (never in a browser). */
+export const loadDefaultPassword = async () => (Platform.OS === 'web' ? null : SecureStore.getItemAsync(DEFAULT_PASSWORD_KEY).catch(() => null));
+export const saveDefaultPassword = async (p: string) => { if (Platform.OS !== 'web') await SecureStore.setItemAsync(DEFAULT_PASSWORD_KEY, p); };
 
 export const mobileKey = (mobile: string) => digitsOnly(mobile).slice(-10);
 

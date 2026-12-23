@@ -10,6 +10,7 @@ import { useSettings } from '../state/SettingsProvider';
 import { useAuth } from '../firebase/AuthProvider';
 import { prayersIn, prayerText, preview, type PrayerGroup } from '../content/prayers';
 import { IMG } from '../images';
+import { Page, useWide } from '../web/layout';
 import type { TabScreenProps } from '../navigation/types';
 
 export default function PrayerScreen({ navigation, route }: TabScreenProps<'Prayer'>) {
@@ -27,10 +28,13 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
   }, [route.params?.group]);
 
   const list = prayersIn(group);
+  const wide = useWide();
+  const gutter = wide ? 0 : 16;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
-      <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 12 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: wide ? 48 : 24 }}>
+      <Page>
+      <View style={{ paddingTop: wide ? 32 : insets.top + 16, paddingHorizontal: wide ? 0 : 20, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.prayers}</Text>
@@ -41,7 +45,7 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
             <Icon name="music" size={21} color={C.accent} />
           </RoundButton>
         </View>
-        <View style={s.segment}>
+        <View style={[s.segment, wide && { maxWidth: 520 }]}>
           {([['catholic', t.catholic], ['antony', t.antony]] as const).map(([k, label]) => {
             const on = group === k;
             return (
@@ -59,11 +63,12 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
         </View>
       </View>
 
-      {status !== 'admin' && (
+      {/* Book a Mass: families only, so not on the laptop website (parish office sign-in only). */}
+      {status !== 'admin' && !wide && (
         <Pressable
           onPress={() => (status === 'family' ? navigation.navigate('Requests') : navigation.navigate('Login', { next: 'Requests' }))}
           accessibilityRole="button"
-          style={({ pressed }) => [s.item, s.book, pressed && { transform: [{ scale: 0.98 }] }]}
+          style={({ pressed }) => [s.item, s.book, { marginHorizontal: gutter }, wide && { maxWidth: 520 }, pressed && { transform: [{ scale: 0.98 }] }]}
         >
           <View style={[s.num, { backgroundColor: C.card }]}><Icon name="mass" size={20} color={C.accent} /></View>
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -75,7 +80,7 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
       )}
 
       {group === 'antony' && (
-        <GlowCard style={{ marginHorizontal: 16, marginTop: 4, marginBottom: 12, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+        <GlowCard style={{ marginHorizontal: gutter, marginTop: 4, marginBottom: 12, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
           <View style={{ width: 66, height: 84, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: C.gold, backgroundColor: C.card }}>
             <TapImage source={IMG.antony} downloadable caption={t.antonyFull} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" />
           </View>
@@ -86,14 +91,14 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
         </GlowCard>
       )}
 
-      <View style={{ paddingHorizontal: 16, paddingTop: 4, gap: 10 }}>
+      <View style={[{ paddingHorizontal: gutter, paddingTop: 4, gap: 10 }, wide && { flexDirection: 'row', flexWrap: 'wrap', gap: 14 }]}>
         {list.map((p, i) => {
           const [title, paras] = prayerText(p, plang);
           return (
           <Pressable
             key={p.id}
             onPress={() => navigation.navigate('Reader', { id: p.id })}
-            style={({ pressed }) => [s.item, pressed && { transform: [{ scale: 0.98 }] }]}
+            style={({ pressed }) => [s.item, wide && { width: '48.8%' }, pressed && { transform: [{ scale: 0.98 }] }]}
           >
             <View style={s.num}><Text style={[{ fontSize: 16, color: C.accent }, latin(700)]}>{i + 1}</Text></View>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -105,6 +110,7 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
           );
         })}
       </View>
+      </Page>
     </ScrollView>
   );
 }

@@ -21,7 +21,7 @@ import { setAnalyticsUser, track } from '../utils/analytics';
 import type { Family, Member } from './types';
 
 type Status = 'loading' | 'signedOut' | 'family' | 'admin';
-export type LoginError = 'loginErr' | 'tooMany' | 'networkErr';
+export type LoginError = 'loginErr' | 'tooMany' | 'networkErr' | 'adminOnly';
 
 type AuthState = {
   status: Status;
@@ -30,7 +30,8 @@ type AuthState = {
   family: Family | null;          // the signed-in family's own record
   member: Member | null;          // the signed-in member
   adminName: string | null;
-  signIn: (code: string, mobile: string, password: string) => Promise<{ ok: true; role: 'family' | 'admin' } | { ok: false; error: LoginError }>;
+  /** adminOnly: the laptop website, where only the parish office signs in. */
+  signIn: (code: string, mobile: string, password: string, opts?: { adminOnly?: boolean }) => Promise<{ ok: true; role: 'family' | 'admin' } | { ok: false; error: LoginError }>;
   signOut: () => Promise<void>;
 };
 
@@ -139,7 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const signIn: AuthState['signIn'] = async (rawCode, rawMobile, password) => {
+  const signIn: AuthState['signIn'] = async (rawCode, rawMobile, password, opts) => {
     const auth = getAuth();
     const db = getFirestore();
     const c = normalizeCode(rawCode);
@@ -163,6 +164,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         track('login', { method: 'admin' });
         return { ok: true, role: 'admin' };
       }
+
+      // Checked before claiming a session, so a family member's phone is never signed out by this.
+      if (opts?.adminOnly) return await reject('adminOnly');
 
       const famSnap = await withTimeout(getDoc(doc(db, 'families', c)), 15000);
       const fam = snapExists(famSnap) ? familyFromDoc(c, famSnap.data()) : null;

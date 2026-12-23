@@ -11,6 +11,8 @@ import { useSettings } from '../state/SettingsProvider';
 import { useToast } from '../state/ToastProvider';
 import { useChurchData } from '../firebase/ChurchDataProvider';
 import { fill, pick } from '../i18n';
+import { DONATE_URL, showDonation } from '../config';
+import { Col, Columns, Page, useWide } from '../web/layout';
 
 /** Hide placeholders that weren't filled in yet. */
 const val = (v?: string | null) => (v && v !== 'FILL_ME' ? v : '');
@@ -54,16 +56,33 @@ export default function ContactScreen() {
     { icon: 'clock', label: t.contacts.hours, value: pick(c.hours, lang) }
   ];
   const contacts = allContacts.filter((x) => !!x.value);
+  const wide = useWide();
+  const g = wide ? 0 : 16;
+  const noGiving = showDonation && bankRows.length === 0 && !upi;   // website before the bank details are filled in   // side margin: the laptop Page already has its own
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 24 }}>
-      <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: 4 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: wide ? 48 : 24 }}>
+      <Page>
+      <View style={{ paddingTop: wide ? 32 : insets.top + 16, paddingHorizontal: wide ? 0 : 20, paddingBottom: 4 }}>
         <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.contactTitle}</Text>
         <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.contactSub}</Text>
       </View>
 
-      {bankRows.length > 0 && (
-        <GlowCard radius={24} style={{ marginHorizontal: 16, marginTop: 14, padding: 20 }}>
+      <Columns>
+      {!noGiving && <Col>
+      {!showDonation && (
+        <Pressable onPress={() => Linking.openURL(DONATE_URL)} accessibilityRole="link" style={({ pressed }) => [s.give, { marginHorizontal: g }, pressed && { opacity: 0.85 }]}>
+          <View style={s.giveIcon}><Text style={[{ fontSize: 19, color: C.accent }, latin(700)]}>₹</Text></View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[{ fontSize: 15, color: C.text }, sans(lang, 700)]}>{t.giveOnline}</Text>
+            <Text style={[{ fontSize: 12.5, lineHeight: 18, color: C.muted, marginTop: 2 }, sans(lang)]}>{t.giveOnlineSub}</Text>
+          </View>
+          <Icon name="chevron" size={18} color={C.faint} />
+        </Pressable>
+      )}
+
+      {showDonation && bankRows.length > 0 && (
+        <GlowCard radius={24} style={{ marginHorizontal: g, marginTop: 14, padding: 20 }}>
           <Text style={[{ fontSize: 11.5, color: C.goldLight }, sans(lang, 800)]}>{t.donation}</Text>
           {!!val(d.accountName) && <Text style={[{ fontSize: 19, lineHeight: 25, color: C.onDark, marginTop: 4 }, serif('en')]}>{d.accountName}</Text>}
           <View style={{ marginTop: 14, gap: 2, borderRadius: 16, overflow: 'hidden' }}>
@@ -82,8 +101,8 @@ export default function ContactScreen() {
         </GlowCard>
       )}
 
-      {!!upi && (
-        <Card style={{ marginHorizontal: 16, marginTop: 12, borderRadius: 22, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+      {showDonation && !!upi && (
+        <Card style={{ marginHorizontal: g, marginTop: 12, borderRadius: 22, padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center' }}>
           <View style={{ width: 100, height: 100, borderRadius: 14, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
             <QRCode value={upiUri} size={92} color={C.deep} backgroundColor={C.card} />
           </View>
@@ -97,7 +116,9 @@ export default function ContactScreen() {
         </Card>
       )}
 
-      <View style={{ paddingHorizontal: 16, paddingTop: 22 }}>
+      </Col>}
+      <Col>
+      <View style={{ paddingHorizontal: g, paddingTop: wide ? 14 : 22 }}>
         <SectionTitle>{t.office}</SectionTitle>
         {contacts.length > 0 && (
           <Card style={{ overflow: 'hidden' }}>
@@ -125,11 +146,16 @@ export default function ContactScreen() {
           </Pressable>
         </View>
       </View>
+      </Col>
+      </Columns>
+      </Page>
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
+  give: { marginHorizontal: 16, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: C.goldLine, backgroundColor: C.soft },
+  giveIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   bankRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: C.tintDark },
   copyBtn: { borderWidth: 1, borderColor: C.goldLineStrong, borderRadius: 999, paddingHorizontal: 14, height: 36, alignItems: 'center', justifyContent: 'center' },
   upiBtn: { marginTop: 8, alignSelf: 'flex-start', backgroundColor: C.soft, borderRadius: 999, paddingHorizontal: 14, height: 38, alignItems: 'center', justifyContent: 'center' },

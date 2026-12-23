@@ -1,4 +1,5 @@
 // Building blocks shared by the admin, request and announcement screens.
+import { sheetFrame } from '../web/layout';
 import React, { useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -121,7 +122,7 @@ export function TimeField({ label, value, onChange }: { label?: string; value: s
       {open && (
         <DateTimePicker
           value={asDate} mode="time" display={Platform.OS === 'ios' ? 'spinner' : 'default'} themeVariant="light"
-          onChange={(e, d) => { if (Platform.OS === 'android') setOpen(false); if (e.type === 'set' && d) set(d); }}
+          onChange={(e, d) => { if (Platform.OS !== 'ios') setOpen(false); if (e.type === 'set' && d) set(d); }}
         />
       )}
     </View>
@@ -162,7 +163,7 @@ export function Select({ label, options, value, onChange }: { label: string; opt
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)} statusBarTranslucent navigationBarTranslucent>
         <Pressable style={{ flex: 1, backgroundColor: C.backdrop, justifyContent: 'flex-end' }} onPress={() => setOpen(false)} accessibilityLabel={t.close}>
-          <Pressable onPress={() => {}} style={{ maxHeight: '75%', backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18, paddingBottom: insets.bottom + 8 }}>
+          <Pressable onPress={() => {}} style={{ ...sheetFrame, maxHeight: '75%', backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18, paddingBottom: insets.bottom + 8 }}>
             <Text style={[{ fontSize: 17, color: C.accent, paddingHorizontal: 20, paddingBottom: 10 }, serif(lang)]}>{label}</Text>
             <ScrollView>
               {options.map(([v, l]) => (

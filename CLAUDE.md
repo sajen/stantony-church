@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project
-- React Native app for a Catholic parish (St. Antony Church, Chennai). Android + iOS, publishing to Play Store and App Store.
+- React Native app for a Catholic parish (St. Antony Church, Chennai). Android goes to the Play Store; iOS is NOT going to the App Store (iOS code kept working). iPhone users and computers use the **website**, which is the web build of this same app (react-native-web).
 - **Expo SDK 54, development build** (not Expo Go: uses native React Native Firebase). TypeScript.
 - App ID / bundle ID: `in.tbm.stantonychurch`. Display name: "St. Antony Church".
 - Backend: **Firebase only** (no other server). Project `antonychurch-tbm`. Config files in `app/firebase-config/`.
@@ -53,7 +53,8 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 - **Simple UI (user's rule: nothing may look clumsy; used by ordinary parishioners):** at most three short items in a row, compact rather than oversized, nothing cut off in Tamil. Use `Segments` / `Select` from `adminUi.tsx`, not scrolling rows of pills. Home keeps the small row of three (Today's Prayer, Novena, Donate); Book a Mass is on the Prayer page in a tinted card (user's choice). The Prayer page has two tabs (Catholic Prayers, St. Antony) and a music button in its header that opens `SongsScreen` (temporary place; the user will decide where songs go). Songs are left-aligned like prayers. The reader's ⚙ sheet sets text size and the language for that prayer only. Admins get one card that opens `AdminScreen`.
 - **Admin screens** (listed on `AdminScreen`): Directory (by anbiyam / activity / due), Import, Requests, Announcements, Content (events, slides, timings, activities). Screens with family data call `usePreventScreenCapture`.
 - **Analytics:** `src/utils/analytics.ts`. Screens are sent by route name only; never send names, mobiles, family codes or route params.
-- UPI QR is generated on the phone from `donation.upiId`.
+- **Donations (bank, UPI QR) are shown on the website only** (`showDonation` in `src/config.ts`; Play review risk). In the phone app, Home's Donate and the Contact page's "Give online" open `DONATE_URL` (website `/contact`). The UPI QR is generated in the browser from `donation.upiId`.
+- **Website** (user's decisions, 23 Dec 2026): family/member photos are hidden (`photos.web.ts`, `PhotoField` returns null for private photos); a web login takes the member's one-device session, so it signs out their phone; no verse/greeting notifications or announcement push on the web; Firestore cache is memory-only (shared computers). The web address is not decided yet: change `WEB_URL` in `src/config.ts`.
 - Demo-accounts panel from the prototype was removed (it exposed passwords).
 
 ## Architecture
@@ -79,6 +80,13 @@ npm run emulators                      # auth 9099, firestore 8080, storage 9199
 - Dates of birth and sacraments are `'YYYY-MM-DD'` strings; `lastPaid` and event `date` are Firestore Timestamps; schedule times are `'HH:mm'`.
 - Firestore stores Storage *paths* (`slides/welcome.jpg`); `useStorageUrl` resolves them and screens fall back to bundled images in `src/images.ts`.
 - Use `snapExists()` from `src/firebase/fs.ts` rather than `snap.exists` (method or property depending on the RNFB version).
+
+**Website build:** `metro.config.js` maps `@react-native-firebase/*` and the date picker to `src/web/shims/` on web (Firebase web SDK; the modular APIs match). Web-only files are `*.web.ts` (notifications, push, photos, saveImage, download, `src/web/setup.web.ts` which makes `Alert.alert` use the browser's confirm). **Laptop layout** (web, width ≥ 900, `useWide()` in `src/web/layout.tsx`): `WebHeader` menu bar replaces the bottom tabs (no Settings icon, no family login: its button is the parish office sign-in; `signIn(..., { adminOnly: true })` refuses families before any session is claimed, so their phone stays signed in; Book a Mass is hidden); Home, Prayer, Contact, About and Settings use `Page` / `Columns` / `Col`; pushed screens are centred at `READ_MAX`; bottom sheets use `sheetFrame`. Narrower web windows get the phone layout in a centred column (`WebFrame`). Phones never see any of this. SEO: page titles (`pageTitle` in `RootNavigator.tsx`), `public/robots.txt`, `public/sitemap.xml`, Open Graph and schema.org tags in `public/index.html`; all hold the web address, like `WEB_URL`. `public/` holds the HTML template, manifest and icons (Add to Home Screen). Page addresses come from `linking` in `RootNavigator.tsx`. Firebase web config: `src/web/firebaseConfig.ts` (web app "St. Antony Church Web", registered 23 Dec 2026). Hosting: `npm run deploy:hosting` in `firebase-setup/` builds the site into `firebase-setup/web-dist/` (gitignored; Firebase only uploads folders inside its project) and deploys it (LIVE: ask first). Keep `node_modules` out of `hosting.ignore`: the web build puts its fonts under `assets/node_modules/`. Website first published 23 Dec 2026 at https://antonychurch-tbm.web.app.
+
+```bash
+# in the repo root: website against local emulators (.claude/launch.json "web-emulator")
+cd app && EXPO_PUBLIC_USE_EMULATOR=1 npx expo start --web --port 8090
+```
 
 ## Status (18 Dec 2026)
 - Firebase: data seeded, admin `ADMIN` and test family `SAC-0142` created, church photos uploaded. Rules, indexes and `resetFamilyPassword` deployed 17 Dec 2026. Google Analytics is not yet enabled in the console.

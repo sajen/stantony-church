@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /family/
+Disallow: /login
+Disallow: /requests
+Sitemap: https://antonychurch-tbm.web.app/sitemap.xml

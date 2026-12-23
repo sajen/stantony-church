@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ta">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover: on iPhone the app draws under the notch; the app adds the safe-area padding itself. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>St. Antony Church</title>
+    <meta name="description" content="St. Antony Church (புனித அந்தோணியார் ஆலயம்), Malayadivaram, Ramesh Nagar, West Tambaram, Chennai. Mass timings, Tuesday novena, St. Antony prayers and songs, events and parish services." />
+    <link rel="canonical" href="https://antonychurch-tbm.web.app/" />
+    <!-- Link previews (WhatsApp, Facebook). Web address: also in robots.txt, sitemap.xml and src/config.ts. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="St. Antony Church" />
+    <meta property="og:title" content="புனித அந்தோணியார் ஆலயம் · St. Antony Church, West Tambaram" />
+    <meta property="og:description" content="Mass timings, Tuesday novena, prayers, songs and parish news." />
+    <meta property="og:url" content="https://antonychurch-tbm.web.app/" />
+    <meta property="og:image" content="https://antonychurch-tbm.web.app/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Church details for Google (schema.org). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Church",
+        "name": "St. Antony Church, Malayadivaram",
+        "alternateName": "புனித அந்தோணியார் ஆலயம், மலையடிவாரம்",
+        "url": "https://antonychurch-tbm.web.app/",
+        "image": "https://antonychurch-tbm.web.app/og-image.jpg",
+        "foundingDate": "1979",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Ramesh Nagar",
+          "addressLocality": "West Tambaram, Chennai",
+          "addressRegion": "Tamil Nadu",
+          "addressCountry": "IN"
+        }
+      }
+    </script>
+    <!-- Colours here match app.json / src/palette.ts (bg, accent). -->
+    <meta name="theme-color" content="#5a3825" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- iPhone "Add to Home Screen": full-screen app with the church icon. -->
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="St. Antony" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; margin: 0; background-color: #f1e4d3; }
+      #root { display: flex; height: 100%; flex: 1; }
+      /* Browser date / time inputs in the brand colours (see src/web/shims/datetimepicker.tsx). */
+      input[type='date'], input[type='time'] { font-family: inherit; }
+    </style>
+  </head>
+  <body>
+    <noscript>Please turn on JavaScript to use the St. Antony Church app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

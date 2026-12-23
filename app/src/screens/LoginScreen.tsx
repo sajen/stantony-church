@@ -9,10 +9,12 @@ import { useToast } from '../state/ToastProvider';
 import { useAuth } from '../firebase/AuthProvider';
 import { normalizeCode } from '../firebase/authHelpers';
 import type { RootScreenProps } from '../navigation/types';
+import { useWide } from '../web/layout';
 
 export default function LoginScreen({ navigation, route }: RootScreenProps<'Login'>) {
   const { t, lang } = useSettings();
   const { signIn } = useAuth();
+  const wide = useWide();   // laptop website: parish office only
   const toast = useToast();
   const [code, setCode] = useState('');
   const [mobile, setMobile] = useState('');
@@ -23,7 +25,7 @@ export default function LoginScreen({ navigation, route }: RootScreenProps<'Logi
   const submit = async () => {
     if (busy) return;
     setBusy(true); setErr('');
-    const res = await signIn(code, mobile, pass);
+    const res = await signIn(code, mobile, pass, { adminOnly: wide });
     setBusy(false);
     if (!res.ok) { setErr(t.p[res.error]); return; }
     if (res.role === 'admin') {
@@ -43,11 +45,11 @@ export default function LoginScreen({ navigation, route }: RootScreenProps<'Logi
         <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="person" size={30} color={C.goldLight} />
         </View>
-        <Text style={[{ fontSize: 26, lineHeight: 34, color: C.text, marginTop: 16 }, serif(lang)]}>{t.p.login}</Text>
-        <Text style={[{ fontSize: 13.5, lineHeight: 21, color: C.muted, marginTop: 6 }, sans(lang)]}>{t.p.loginSub}</Text>
+        <Text style={[{ fontSize: 26, lineHeight: 34, color: C.text, marginTop: 16 }, serif(lang)]}>{wide ? t.p.adminLogin : t.p.login}</Text>
+        <Text style={[{ fontSize: 13.5, lineHeight: 21, color: C.muted, marginTop: 6 }, sans(lang)]}>{wide ? t.p.adminLoginSub : t.p.loginSub}</Text>
 
         <View style={{ gap: 14, marginTop: 20 }}>
-          <Field big label={t.p.familyCode} value={code} onChangeText={(v) => { setCode(v.toUpperCase()); setErr(''); }} placeholder="SAC-0142" autoCapitalize="characters" />
+          <Field big label={wide ? t.p.code : t.p.familyCode} value={code} onChangeText={(v) => { setCode(v.toUpperCase()); setErr(''); }} placeholder={wide ? '' : 'SAC-0142'} autoCapitalize="characters" />
           <Field big label={t.p.mobile} value={mobile} onChangeText={(v) => { setMobile(v); setErr(''); }} placeholder="98765 43210" keyboardType="phone-pad" maxLength={15} />
           <Field big label={t.p.password} value={pass} onChangeText={(v) => { setPass(v); setErr(''); }} placeholder="••••••••" secure autoCapitalize="none" />
         </View>
