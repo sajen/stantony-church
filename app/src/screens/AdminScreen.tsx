@@ -1,6 +1,7 @@
 // Admin: one list with everything the parish office can do.
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { TopBar } from '../components/ui';
 import { Icon, type IconName } from '../components/Icon';
 import { Btn } from '../components/adminUi';

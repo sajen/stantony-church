@@ -1,6 +1,7 @@
 // Mass bookings and prayer requests. A family sends and follows its own; admins answer them.
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { TopBar } from '../components/ui';
 import { Badge, Btn, Empty, Loading, Segments, TextArea, u } from '../components/adminUi';
 import { Chips, DateField, ErrorBox, Label } from '../components/formFields';
@@ -12,7 +13,7 @@ import { useChurchData } from '../firebase/ChurchDataProvider';
 import {
   answerRequest, sendRequest, useRequests, withdrawRequest, type ChurchRequest, type RequestStatus, type RequestType
 } from '../firebase/requests';
-import { dateToYmd, fmtDate, fmtTime, fmtYmd, scheduleKeyFor, ymdToDate } from '../utils/dates';
+import { dateToYmd, fmtDate, fmtTime, fmtYmd, scheduleFor, ymdToDate } from '../utils/dates';
 import { track } from '../utils/analytics';
 import type { RootScreenProps } from '../navigation/types';
 
@@ -61,7 +62,7 @@ function RequestForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
 
   const day = ymdToDate(date);
-  const times = !day ? [] : (config?.schedule?.[scheduleKeyFor(day.getDay())] || []).filter((x) => /mass/i.test(x.title.en || '')).map((x) => x.time);
+  const times = !day ? [] : scheduleFor(config?.schedule, day.getDay()).filter((x) => /mass/i.test(x.title.en || '')).map((x) => x.time);
 
   const send = async () => {
     if (busy || !uid || !code || !family) return;

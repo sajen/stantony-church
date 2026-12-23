@@ -1,6 +1,7 @@
 // Admin, family editor: set a new password for the family. All its phones are signed out.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { Text } from './AppText';
 import { Chips, ErrorBox, Field } from './formFields';
 import { C, sans, serif } from '../theme';
 import { useSettings } from '../state/SettingsProvider';

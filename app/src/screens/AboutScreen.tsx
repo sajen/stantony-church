@@ -1,5 +1,7 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Card, SectionTitle } from '../components/ui';
 import { TapImage } from '../components/TapImage';
@@ -16,6 +18,7 @@ export default function AboutScreen(_: TabScreenProps<'About'>) {
   const { t, lang } = useSettings();
   const [more, setMore] = useState(false);
   const wide = useWide();
+  const insets = useSafeAreaInsets();
   const g = wide ? 0 : 16;
   const { config, activities } = useChurchData();
   const priest = config?.priest;
@@ -23,6 +26,13 @@ export default function AboutScreen(_: TabScreenProps<'About'>) {
   const priestName = pick(priest?.name, lang);
 
   return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    {/* Phones: the title stays at the top while the page scrolls. */}
+    {!wide && (
+      <View style={{ paddingTop: insets.top + 10, paddingHorizontal: 20, paddingBottom: 12, backgroundColor: C.bg, borderBottomWidth: 1, borderBottomColor: C.divider }}>
+        <Text style={[{ fontSize: 24, lineHeight: 31, color: C.text }, serif(lang)]}>{t.tabs.about}</Text>
+      </View>
+    )}
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: wide ? 48 : 24 }}>
       <View style={{ height: wide ? 380 : 250 }}>
         <TapImage source={IMG.altar} downloadable containerStyle={StyleSheet.absoluteFill} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '45%' }}>
@@ -88,5 +98,6 @@ export default function AboutScreen(_: TabScreenProps<'About'>) {
       </Columns>
       </Page>
     </ScrollView>
+    </View>
   );
 }

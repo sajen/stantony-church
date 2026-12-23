@@ -1,7 +1,8 @@
 // Building blocks shared by the admin, request and announcement screens.
 import { sheetFrame } from '../web/layout';
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from './AppText';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Field, Label } from './formFields';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -187,7 +188,7 @@ export function Segments<V extends string>({ options, value, onChange, perRow }:
     <View style={{ flexDirection: 'row', flexWrap: perRow ? 'wrap' : 'nowrap', backgroundColor: C.segment, borderRadius: 14, padding: 4 }}>
       {options.map(([v, l]) => (
         <Pressable key={v} onPress={() => onChange(v)} accessibilityRole="tab" accessibilityState={{ selected: v === value }} style={{ flexGrow: 1, flexShrink: 1, flexBasis: perRow ? `${100 / perRow}%` : 0, minHeight: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, backgroundColor: v === value ? C.card : 'transparent' }}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={[{ fontSize: 13, color: v === value ? C.accent : C.textMid }, sans(lang, v === value ? 800 : 600)]}>{l}</Text>
+          <Text numberOfLines={2} style={[{ fontSize: 13, textAlign: 'center', color: v === value ? C.accent : C.textMid }, sans(lang, v === value ? 800 : 600)]}>{l}</Text>
         </Pressable>
       ))}
     </View>

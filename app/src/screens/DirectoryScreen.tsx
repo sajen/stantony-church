@@ -1,6 +1,7 @@
 // Admin: all families, by anbiyam; members, by church activity; families whose subscription is due.
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, SectionList, Text, View } from 'react-native';
+import { Linking, Pressable, SectionList, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { TopBar } from '../components/ui';
 import { Icon } from '../components/Icon';

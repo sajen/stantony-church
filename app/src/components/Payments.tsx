@@ -1,6 +1,7 @@
 // Subscription payments on the family profile: the family sees them, admins add and remove.
 import React, { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
+import { Text } from './AppText';
 import { Btn, u } from './adminUi';
 import { DateField, ErrorBox, Field } from './formFields';
 import { C, latin, sans, serif } from '../theme';

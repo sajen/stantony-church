@@ -1,10 +1,11 @@
 // Laptop layout: the menu bar across the top (instead of the bottom tabs).
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { Image } from 'expo-image';
 import type { NavigationContainerRefWithCurrent } from '@react-navigation/native';
 import { Icon } from '../components/Icon';
-import { C, sans, serif } from '../theme';
+import { C, sans } from '../theme';
 import { useSettings } from '../state/SettingsProvider';
 import { useAuth } from '../firebase/AuthProvider';
 import { IMG } from '../images';
@@ -21,6 +22,7 @@ export function WebHeader({ nav, route }: { nav: NavigationContainerRefWithCurre
     { key: 'Home', label: t.tabs.home, go: tab('Home') },
     { key: 'Prayer', label: t.tabs.prayer, go: tab('Prayer') },
     { key: 'Songs', label: t.songs, go: () => ready() && nav.navigate('Songs') },
+    { key: 'Announcements', label: t.news.title, go: () => ready() && nav.navigate('Announcements') },
     { key: 'Contact', label: t.tabs.contact, go: tab('Contact') },
     { key: 'About', label: t.tabs.about, go: tab('About') }
   ];
@@ -32,9 +34,8 @@ export function WebHeader({ nav, route }: { nav: NavigationContainerRefWithCurre
   return (
     <View style={s.bar}>
       <View style={s.inner}>
-        <Pressable onPress={tab('Home')} accessibilityRole="link" style={s.brand}>
+        <Pressable onPress={tab('Home')} accessibilityRole="link" accessibilityLabel={t.appName} style={s.brand}>
           <Image source={IMG.antonyIcon} style={s.logo} contentFit="cover" contentPosition="top" />
-          <Text numberOfLines={2} style={[{ fontSize: 16, lineHeight: 21, color: C.onDark, maxWidth: 240 }, serif(lang)]}>{t.appName}</Text>
         </Pressable>
 
         <View style={s.menu}>

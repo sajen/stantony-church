@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { sheetFrame } from '../web/layout';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RoundButton, TopBar } from '../components/ui';
 import { Icon, PauseIcon, PlayIcon } from '../components/Icon';
@@ -60,9 +61,9 @@ export default function ReaderScreen({ route }: RootScreenProps<'Reader'>) {
         <View style={{ gap: song ? 22 : 14 }}>
           {paras.map((para, i) =>
             para.startsWith('# ') ? (
-              <Text key={i} style={[{ fontSize: font + 2, lineHeight: (font + 2) * 1.5, color: C.accent, marginTop: 10, textAlign: 'center' }, serif(tl)]}>{para.slice(2)}</Text>
+              <Text fixed key={i} style={[{ fontSize: font + 2, lineHeight: (font + 2) * 1.5, color: C.accent, marginTop: 10, textAlign: 'center' }, serif(tl)]}>{para.slice(2)}</Text>
             ) : (
-              <Text key={i} selectable style={[{ fontSize: font, lineHeight: font * 1.75, color: C.text }, serif(tl, 600)]}>{para}</Text>
+              <Text fixed key={i} selectable style={[{ fontSize: font, lineHeight: font * 1.75, color: C.text }, serif(tl, 600)]}>{para}</Text>
             )
           )}
         </View>

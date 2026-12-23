@@ -1,7 +1,8 @@
 // A picture that opens full size in a pop-up when tapped.
 // Close with the X button, a tap anywhere, or the Android back button.
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from './AppText';
 import { Image, type ImageProps } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';

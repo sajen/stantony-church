@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { getFirestore, doc, onSnapshot } from '@react-native-firebase/firestore';
 import { TopBar, RoundButton } from '../components/ui';

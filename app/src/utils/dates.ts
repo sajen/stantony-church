@@ -1,5 +1,5 @@
 import type { Lang, Strings } from '../i18n';
-import type { DayKey } from '../firebase/types';
+import { WEEK, type ChurchConfig, type ScheduleItem } from '../firebase/types';
 
 /** '1998-01-25' → '25 January 1998' (month name in the current language). */
 export function fmtYmd(ymd: string, t: Strings): string {
@@ -50,8 +50,9 @@ export function fmtTime(hhmm: string, lang: Lang): string {
   return `${part} ${h12}:${mm}`;
 }
 
-export function scheduleKeyFor(dow: number): DayKey {
-  return dow === 0 ? 'sun' : dow === 2 ? 'tue' : dow === 6 ? 'sat' : 'weekday';
+/** The schedule of weekday `dow` (0 = Sunday): that day's own list, else the 'weekday' list. */
+export function scheduleFor(schedule: ChurchConfig['schedule'], dow: number): ScheduleItem[] {
+  return schedule?.[WEEK[dow]] ?? schedule?.weekday ?? [];
 }
 
 /** Next date that falls on weekday `dow` (0 = Sunday), not counting today. */

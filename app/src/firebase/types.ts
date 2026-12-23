@@ -3,7 +3,10 @@ import type { Localized } from '../i18n';
 // Shapes of the Firestore documents (see firebase-setup/scripts/seed-data.js).
 
 export type ScheduleItem = { time: string; title: Localized }; // time: 'HH:mm' 24-hour
-export type DayKey = 'sun' | 'tue' | 'sat' | 'weekday';
+// A day of the week ('sun' … 'sat'), or 'weekday' for every day that has no list of its own.
+export type WeekDay = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+export type DayKey = WeekDay | 'weekday';
+export const WEEK: WeekDay[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']; // index = Date.getDay()
 
 export type ChurchConfig = {
   priest?: { name?: Localized; since?: number; photoPath?: string };

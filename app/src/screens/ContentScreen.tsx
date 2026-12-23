@@ -1,10 +1,11 @@
 // Admin: events, home slides, church activities and Mass timings. Changes show in every app at once.
 import React, { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TopBar } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { Badge, Btn, Empty, hasText, Loading, LocalFields, Segments, TimeField, u } from '../components/adminUi';
+import { Badge, Btn, Empty, hasText, Loading, LocalFields, Segments, Select, TimeField, u } from '../components/adminUi';
 import { Chips, DateField, ErrorBox, Field } from '../components/formFields';
 import { PhotoField } from '../components/FamilyPhoto';
 import { C, latin, sans } from '../theme';
@@ -16,8 +17,8 @@ import { useStorageUrl } from '../firebase/useStorageUrl';
 import { deleteContent, saveContent, saveTimings, useContent, type ContentItem, type ContentKind } from '../firebase/content';
 import { dateToYmd, fmtDate, fmtTime, ymdToDate } from '../utils/dates';
 import { track } from '../utils/analytics';
-import { pick } from '../i18n';
-import type { ChurchConfig, DayKey } from '../firebase/types';
+import { fill, pick } from '../i18n';
+import { WEEK, type ChurchConfig, type DayKey } from '../firebase/types';
 
 type Tab = ContentKind | 'timings';
 
@@ -124,7 +125,9 @@ function ItemForm({ kind, item, onDone }: { kind: ContentKind; item: ContentItem
   );
 }
 
-const DAYS: DayKey[] = ['sun', 'weekday', 'tue', 'sat'];
+// Sunday and "other days" are always there; any other day of the week can have its own list.
+const OWN_DAYS = WEEK.slice(1);
+const dayKeys = (schedule: NonNullable<ChurchConfig['schedule']>): DayKey[] => ['sun', 'weekday', ...OWN_DAYS.filter((d) => d in schedule)];
 
 function Timings() {
   const { t, lang } = useSettings();
@@ -143,10 +146,21 @@ function Timings() {
   }, [config]);
   if (!c) return <Loading />;
 
-  const setDay = (d: DayKey, items: NonNullable<ChurchConfig['schedule']>[DayKey]) => setC({ ...c, schedule: { ...c.schedule, [d]: items } });
+  type Items = NonNullable<ChurchConfig['schedule']>[DayKey];
+  const DAYS = dayKeys(c.schedule);
+  const setDay = (d: DayKey, items: Items) => setC({ ...c, schedule: { ...c.schedule, [d]: items } });
+  // Moves a day's list to another day of the week (e.g. Saturday → Friday).
+  const moveDay = (from: DayKey, to: DayKey) => {
+    const { [from]: items, ...rest } = c.schedule;
+    setC({ ...c, schedule: { ...rest, [to]: items || [] } });
+    setOpen(to);
+  };
+  const dropDay = (d: DayKey) => { const { [d]: _, ...rest } = c.schedule; setC({ ...c, schedule: rest }); };
+  const free = OWN_DAYS.filter((d) => !(d in c.schedule));
+  const addDay = () => { setC({ ...c, schedule: { ...c.schedule, [free[0]]: [] } }); setOpen(free[0]); };
   const save = async () => {
-    const days = Object.fromEntries(DAYS.map((d) => [d, (c.schedule[d] || []).slice().sort((a, b) => a.time.localeCompare(b.time))]));
-    if (c.massSummary.some((m) => !hasText(m.label) || !hasText(m.times)) || DAYS.some((d) => days[d].some((x) => !x.time || !hasText(x.title)))) return setErr(A.errTimings);
+    const days = Object.fromEntries(DAYS.map((d) => [d, (c.schedule[d] || []).slice().sort((a, b) => a.time.localeCompare(b.time))])) as Record<DayKey, Items>;
+    if (c.massSummary.some((m) => !hasText(m.label) || !hasText(m.times)) || DAYS.some((d) => days[d]!.some((x) => !x.time || !hasText(x.title)))) return setErr(A.errTimings);
     setBusy(true); setErr('');
     try {
       await saveTimings({ ...c, schedule: days });
@@ -197,8 +211,17 @@ function Timings() {
         ))}
         {DAYS.map((d) => {
           const items = c.schedule[d] || [];
-          return section(d, A.day[d], items.filter((x) => x.time).map((x) => fmtTime(x.time, lang)).join(' · '), () => (
+          const own = d !== 'sun' && d !== 'weekday';
+          const title = d === 'sun' ? A.day.sun : d === 'weekday' ? A.day.weekday : fill(A.day.one, { day: t.days[WEEK.indexOf(d)] });
+          return section(d, title, items.filter((x) => x.time).map((x) => fmtTime(x.time, lang)).join(' · ') || (own ? A.day.none : ''), () => (
             <>
+              {own && (
+                <>
+                  <Select label={A.dayName} value={d} onChange={(v) => moveDay(d, v as DayKey)}
+                    options={OWN_DAYS.filter((x) => x === d || !(x in c.schedule)).map((x) => [x, t.days[WEEK.indexOf(x)]])} />
+                  {!items.length && <Text style={[{ fontSize: 12.5, lineHeight: 19, color: C.muted }, sans(lang)]}>{A.day.noneSub}</Text>}
+                </>
+              )}
               {items.map((x, i) => {
                 const set = (patch: Partial<typeof x>) => setDay(d, items.map((o, j) => (j === i ? { ...o, ...patch } : o)));
                 return entry(i, () => setDay(d, items.filter((_, j) => j !== i)), (
@@ -209,12 +232,14 @@ function Timings() {
                 ));
               })}
               <Btn kind="plain" label={`+ ${A.add}`} onPress={() => setDay(d, [...items, { time: '', title: {} }])} />
+              {own && <Btn kind="danger" label={A.day.remove} onPress={() => dropDay(d)} />}
             </>
           ));
         })}
+        {free.length > 0 && <Btn kind="plain" label={`+ ${A.day.add}`} onPress={addDay} />}
         {section('novena', A.novena, `${t.days[c.novena.day]} · ${fmtTime(c.novena.time, lang)}`, () => (
           <>
-            <Chips<string> label={A.dayName} value={String(c.novena.day)} onChange={(v) => setC({ ...c, novena: { ...c.novena, day: Number(v) } })} options={t.days.map((x, i) => [String(i), x])} />
+            <Select label={A.dayName} value={String(c.novena.day)} onChange={(v) => setC({ ...c, novena: { ...c.novena, day: Number(v) } })} options={t.days.map((x, i) => [String(i), x])} />
             <TimeField label={A.time} value={c.novena.time} onChange={(time) => setC({ ...c, novena: { ...c.novena, time } })} />
           </>
         ))}

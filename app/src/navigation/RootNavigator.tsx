@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { NavigationContainer, DefaultTheme, useNavigationContainerRef, type LinkingOptions } from '@react-navigation/native';
 import { STRINGS } from '../i18n';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

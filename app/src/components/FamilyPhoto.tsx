@@ -1,7 +1,8 @@
 // Private photos of families and members: shown in the app only, with no download button.
 // Screens that use these must also call usePreventScreenCapture().
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ImageStyle } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View, type StyleProp, type ImageStyle } from 'react-native';
+import { Text } from './AppText';
 import { Image } from 'expo-image';
 import { Icon } from './Icon';
 import { Label } from './formFields';

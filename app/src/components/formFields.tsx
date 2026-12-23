@@ -1,6 +1,7 @@
 // Inputs for the login and family editor screens.
 import React, { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, View, type KeyboardTypeOptions } from 'react-native';
+import { Text, TextInput } from './AppText';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { C, latin, sans } from '../theme';
 import { useSettings } from '../state/SettingsProvider';

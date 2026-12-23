@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,13 +61,20 @@ export default function ContactScreen() {
   const g = wide ? 0 : 16;
   const noGiving = showDonation && bankRows.length === 0 && !upi;   // website before the bank details are filled in   // side margin: the laptop Page already has its own
 
+  // Phones: the title stays at the top while the page scrolls.
+  const head = (
+    <View style={[{ paddingTop: wide ? 32 : insets.top + 10, paddingHorizontal: wide ? 0 : 20, paddingBottom: wide ? 4 : 12 }, !wide && { backgroundColor: C.bg, borderBottomWidth: 1, borderBottomColor: C.divider }]}>
+      <Text style={[{ fontSize: wide ? 28 : 24, lineHeight: wide ? 36 : 31, color: C.text }, serif(lang)]}>{t.contactTitle}</Text>
+      <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.contactSub}</Text>
+    </View>
+  );
+
   return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    {!wide && head}
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: wide ? 48 : 24 }}>
       <Page>
-      <View style={{ paddingTop: wide ? 32 : insets.top + 16, paddingHorizontal: wide ? 0 : 20, paddingBottom: 4 }}>
-        <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.contactTitle}</Text>
-        <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.contactSub}</Text>
-      </View>
+      {wide && head}
 
       <Columns>
       {!noGiving && <Col>
@@ -150,6 +158,7 @@ export default function ContactScreen() {
       </Columns>
       </Page>
     </ScrollView>
+    </View>
   );
 }
 

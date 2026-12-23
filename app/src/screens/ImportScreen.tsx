@@ -1,7 +1,8 @@
 // Admin: create many families from an Excel sheet. Logins and records are made by the
 // importFamilies Cloud Function; families already saved are never changed.
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, ScrollView, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, View } from 'react-native';
+import { Text } from '../components/AppText';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';

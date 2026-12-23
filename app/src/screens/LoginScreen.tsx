@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { TopBar } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { ErrorBox, Field } from '../components/formFields';

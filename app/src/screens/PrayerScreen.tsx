@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlowCard } from '../components/GlowCard';
 import { Icon } from '../components/Icon';
@@ -31,13 +32,12 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
   const wide = useWide();
   const gutter = wide ? 0 : 16;
 
-  return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: wide ? 48 : 24 }}>
-      <Page>
-      <View style={{ paddingTop: wide ? 32 : insets.top + 16, paddingHorizontal: wide ? 0 : 20, paddingBottom: 12 }}>
+  // Phones: the title and tabs stay at the top while the list scrolls.
+  const head = (
+      <View style={[{ paddingTop: wide ? 32 : insets.top + 10, paddingHorizontal: wide ? 0 : 20, paddingBottom: 12 }, !wide && { backgroundColor: C.bg, borderBottomWidth: 1, borderBottomColor: C.divider }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[{ fontSize: 28, lineHeight: 36, color: C.text }, serif(lang)]}>{t.prayers}</Text>
+            <Text style={[{ fontSize: wide ? 28 : 24, lineHeight: wide ? 36 : 31, color: C.text }, serif(lang)]}>{t.prayers}</Text>
             <Text style={[{ fontSize: 13, color: C.muted, marginTop: 4 }, sans(lang)]}>{t.prayersSub}</Text>
           </View>
           {/* Songs: here for now; the user will decide the final place. */}
@@ -62,6 +62,14 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
           })}
         </View>
       </View>
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    {!wide && head}
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: wide ? 0 : 12, paddingBottom: wide ? 48 : 24 }}>
+      <Page>
+      {wide && head}
 
       {/* Book a Mass: families only, so not on the laptop website (parish office sign-in only). */}
       {status !== 'admin' && !wide && (
@@ -112,6 +120,7 @@ export default function PrayerScreen({ navigation, route }: TabScreenProps<'Pray
       </View>
       </Page>
     </ScrollView>
+    </View>
   );
 }
 

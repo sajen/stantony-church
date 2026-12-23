@@ -40,6 +40,7 @@ const church = {
       times: { en: '5:30 PM + Mass', ta: 'மாலை 5:30 + திருப்பலி' } }
   ],
   // "Today at the Church". Times are 24-hour; the app formats them per language.
+  // Keys: sun, weekday (every day without its own list) and any of mon … sat.
   schedule: {
     sun: [
       { time: '06:00', title: { en: 'Holy Mass', ta: 'திருப்பலி' } },

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Text } from '../components/AppText';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -17,7 +18,8 @@ import { useStorageUrl } from '../firebase/useStorageUrl';
 import { fill, pick } from '../i18n';
 import { useNewRequestCount } from '../firebase/requests';
 import { useAnnouncements } from '../firebase/announcements';
-import { fmtDate } from '../utils/dates';
+import { fmtDate, fmtTime } from '../utils/dates';
+import { nextService, useNow } from '../utils/nextMass';
 import { TapImage } from '../components/TapImage';
 import { verseFor } from '../content/verses';
 import { IMG } from '../images';
@@ -36,8 +38,10 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const loggedIn = status === 'admin' || status === 'family';
   const focused = useIsFocused();
   const waiting = useNewRequestCount(isAdmin);
-  const latest = useAnnouncements(1)?.[0];
+  const latest = useAnnouncements()?.[0];
   const wide = useWide();
+  const now = useNow();
+  const next = nextService(config?.schedule, events, now);
 
   const openProfile = () => {
     if (isAdmin) navigation.navigate('Admin');
@@ -46,21 +50,27 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   };
 
   const header = (
-    <GlowCard radius={0} strength={0.28} style={{ paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: 74 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <GlowCard radius={0} strength={0.28} style={{ paddingTop: insets.top + 10, paddingHorizontal: 16, paddingBottom: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={s.avatarRing}>
-          <TapImage source={IMG.antonyIcon} fullSource={IMG.antony} downloadable caption={t.antonyFull} style={{ width: 56, height: 56, borderRadius: 28 }} contentFit="cover" contentPosition="top" />
+          <TapImage source={IMG.antonyIcon} fullSource={IMG.antony} downloadable caption={t.antonyFull} style={{ width: 40, height: 40, borderRadius: 20 }} contentFit="cover" contentPosition="top" />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[{ fontSize: 12, color: C.goldLight }, sans(lang, 600)]}>{t.welcome}</Text>
-          <Text style={[{ fontSize: 21, lineHeight: 28, color: C.onDark }, serif(lang)]}>{t.appName}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text numberOfLines={1} style={[{ fontSize: 11.5, color: C.goldLight, flex: 1 }, sans(lang, 600)]}>{t.welcome}</Text>
+            <Pressable onPress={() => navigation.navigate('Announcements')} accessibilityRole="button" accessibilityLabel={t.news.title} style={s.profileBtn}>
+              <Icon name="megaphone" size={20} color={C.onDark} />
+              {!!latest && <View style={s.dot} />}
+            </Pressable>
+            <Pressable onPress={openProfile} accessibilityRole="button" accessibilityLabel={t.p.profile} style={s.profileBtn}>
+              {isAdmin
+                ? <Image source={priestUrl ? { uri: priestUrl } : IMG.priest} style={{ width: 34, height: 34, borderRadius: 17 }} contentFit="cover" />
+                : <Icon name="person" size={21} color={C.onDark} />}
+              {loggedIn && <View style={s.dot} />}
+            </Pressable>
+          </View>
+          <Text style={[{ fontSize: lang === 'ta' ? 16.5 : 18, lineHeight: 23, color: C.onDark, marginTop: 2 }, serif(lang)]}>{t.appName}</Text>
         </View>
-        <Pressable onPress={openProfile} accessibilityRole="button" accessibilityLabel={t.p.profile} style={s.profileBtn}>
-          {isAdmin
-            ? <Image source={priestUrl ? { uri: priestUrl } : IMG.priest} style={{ width: 40, height: 40, borderRadius: 20 }} contentFit="cover" />
-            : <Icon name="person" size={22} color={C.onDark} />}
-          {loggedIn && <View style={s.dot} />}
-        </Pressable>
       </View>
     </GlowCard>
   );
@@ -75,6 +85,26 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
       </View>
     </Pressable>
   );
+
+  const nextCard = !!next && (() => {
+    const at = next.at;
+    const days = Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+    const day = days === 0 ? t.nextToday : days === 1 ? t.nextTomorrow : `${t.days[at.getDay()]}, ${at.getDate()} ${t.months[at.getMonth()]}`;
+    const time = fmtTime(`${at.getHours()}:${at.getMinutes()}`, lang);
+    return (
+      <Pressable onPress={() => navigation.navigate('Today')} accessibilityRole="button" style={[s.card, s.next, wide && s.flush]}>
+        <View style={s.nextIcon}><Icon name="mass" size={22} color={C.goldLight} /></View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={[{ fontSize: 11.5, color: C.accent, letterSpacing: 0.3 }, sans(lang, 800)]}>{t.nextMass}</Text>
+            {next.special && <Text style={[s.special, sans(lang, 800)]}>{t.special}</Text>}
+          </View>
+          <Text numberOfLines={2} style={[{ fontSize: 15, lineHeight: 21, color: C.text, marginTop: 2 }, sans(lang, 700)]}>{pick(next.title, lang)}</Text>
+          <Text style={[{ fontSize: 13, color: C.textMid, marginTop: 2 }, sans(lang, 600)]}>{`${day} · ${time}`}</Text>
+        </View>
+      </Pressable>
+    );
+  })();
 
   const news = !!latest && (
     <Pressable onPress={() => navigation.navigate('Announcements')} accessibilityRole="button" style={[s.card, s.news, wide && s.flush]}>
@@ -166,6 +196,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
               <View style={{ gap: 14 }}>
                 {verseCard}
                 {quick}
+                {nextCard}
                 {news}
                 {adminCard}
               </View>
@@ -183,13 +214,14 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       {focused && <StatusBar style="light" />}
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        {header}
+      {header}
+      <ScrollView contentContainerStyle={{ paddingTop: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <Carousel slides={slides} />
         {verseCard}
         {news}
         {adminCard}
         {quick}
+        {nextCard}
         {massTimes}
         {upcoming}
       </ScrollView>
@@ -257,7 +289,7 @@ function Carousel({ slides, height = 220, flush = false }: { slides: Slide[]; he
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
 
-  const box = [s.carousel, flush ? { marginTop: 0 } : { marginHorizontal: 16 }];
+  const box = [s.carousel, flush ? { marginTop: 0 } : { marginTop: 0, marginHorizontal: 16 }];
   if (!count) return <View style={[box, { height }]} />;
 
   return (
@@ -280,13 +312,16 @@ function Carousel({ slides, height = 220, flush = false }: { slides: Slide[]; he
 }
 
 const s = StyleSheet.create({
-  avatarRing: { width: 62, height: 62, borderRadius: 31, backgroundColor: C.bg, padding: 3, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center' },
-  profileBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.goldLineMid, backgroundColor: C.tintLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  avatarRing: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.bg, padding: 3, borderWidth: 2, borderColor: C.gold, alignItems: 'center', justifyContent: 'center' },
+  profileBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: C.goldLineMid, backgroundColor: C.tintLight, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 2, right: 2, width: 11, height: 11, borderRadius: 6, backgroundColor: C.goldLight, borderWidth: 2, borderColor: C.accent },
   carousel: { marginTop: -56, borderRadius: 22, overflow: 'hidden', backgroundColor: C.imagePlaceholder, elevation: 6, shadowColor: C.deep, shadowOpacity: 0.25, shadowRadius: 15, shadowOffset: { width: 0, height: 14 } },
   dots: { position: 'absolute', bottom: 12, left: 18, flexDirection: 'row', gap: 6 },
   card: { backgroundColor: C.card, borderRadius: 18, borderWidth: 1, borderColor: C.border },
   flush: { marginHorizontal: 0, marginTop: 0 },
+  next: { marginHorizontal: 16, marginTop: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  nextIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' },
+  special: { fontSize: 10.5, color: C.onDark, backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' },
   news: { marginHorizontal: 16, marginTop: 12, paddingHorizontal: 18, paddingVertical: 14, backgroundColor: C.soft },
   verse: { marginHorizontal: 16, marginTop: 16, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 16, flexDirection: 'row', gap: 14 },
   admin: { marginHorizontal: 16, marginTop: 14, borderRadius: 20, backgroundColor: C.dark, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },

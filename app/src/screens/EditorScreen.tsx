@@ -1,6 +1,7 @@
 // Admin: create or edit a family and its members.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { TopBar } from '../components/ui';
 import { Chips, DateField, ErrorBox, Field } from '../components/formFields';

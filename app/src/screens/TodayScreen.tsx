@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { GlowCard } from '../components/GlowCard';
@@ -11,7 +12,7 @@ import { useSettings } from '../state/SettingsProvider';
 import { useChurchData } from '../firebase/ChurchDataProvider';
 import { fill, pick } from '../i18n';
 import { verseFor } from '../content/verses';
-import { fmtTime, nextWeekday, scheduleKeyFor } from '../utils/dates';
+import { fmtTime, nextWeekday, scheduleFor } from '../utils/dates';
 import { stopSpeaking, toggleSpeak, useSpeaking } from '../utils/speech';
 
 export default function TodayScreen() {
@@ -30,7 +31,7 @@ export default function TodayScreen() {
   const novena = config?.novena ?? { day: 2, time: '17:30' };
   const next = nextWeekday(now, novena.day);
   const novenaLine = dow === novena.day ? t.novenaToday : fill(t.nextNovena, { date: `${t.days[novena.day]}, ${next.getDate()} ${t.months[next.getMonth()]}` });
-  const schedule = config?.schedule?.[scheduleKeyFor(dow)] ?? [];
+  const schedule = scheduleFor(config?.schedule, dow);
   const audioId = `today:${lang}`;
   const on = speaking === audioId;
 
@@ -64,7 +65,7 @@ export default function TodayScreen() {
               <Text style={[{ fontSize: 12, color: on ? C.onDark : C.accent }, sans(lang, 800)]}>{on ? t.playing : t.listen}</Text>
             </Pressable>
           </View>
-          <Text style={[{ fontSize: font - 2, lineHeight: (font - 2) * 1.65, color: C.text, marginTop: 10 }, serif(lang, 600)]}>{t.morningText}</Text>
+          <Text fixed style={[{ fontSize: font - 2, lineHeight: (font - 2) * 1.65, color: C.text, marginTop: 10 }, serif(lang, 600)]}>{t.morningText}</Text>
         </Card>
 
         <View style={s.novena}>
