@@ -13,6 +13,7 @@ const en = {
   verseOfDay: 'Verse of the Day',
   quick: { today: "Today's Prayer", novena: 'Novena', donate: 'Donate' },
   massTimes: 'Mass Timings',
+  weekdays: 'Weekdays',
   nextMass: 'Next Mass',
   nextToday: 'Today',
   nextTomorrow: 'Tomorrow',

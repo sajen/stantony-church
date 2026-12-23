@@ -4,8 +4,8 @@
 // - An event on the same day within an hour of a usual service replaces that service.
 // - Events saved without a time (00:00) are left out: their time is not known.
 import { useEffect, useState } from 'react';
-import type { Localized } from '../i18n';
-import type { ChurchConfig, ChurchEvent, ScheduleItem } from '../firebase/types';
+import type { Lang, Localized, Strings } from '../i18n';
+import { WEEK, type ChurchConfig, type ChurchEvent, type DayKey, type ScheduleItem } from '../firebase/types';
 import { scheduleFor } from './dates';
 
 export type NextService = { at: Date; title: Localized; detail?: Localized; special: boolean };
@@ -41,4 +41,30 @@ export function useNow(): Date {
     return () => clearInterval(id);
   }, []);
   return now;
+}
+
+/** Rows for Home's "Mass Timings", built from the schedule: Sunday, Weekdays, then each day with its own list. */
+export function timingRows(schedule: ChurchConfig['schedule'], t: Strings, lang: Lang): { label: string; times: string }[] {
+  if (!schedule) return [];
+  const keys: DayKey[] = ['sun', 'weekday', ...WEEK.slice(1).filter((d) => d in schedule)];
+  return keys.flatMap((k) => {
+    const items = (schedule[k] || []).filter((x) => x.time && isService(x)).sort((a, b) => a.time.localeCompare(b.time));
+    if (!items.length) return [];
+    return [{ label: k === 'weekday' ? t.weekdays : t.days[WEEK.indexOf(k)], times: fmtTimes(items, t, lang) }];
+  });
+}
+
+// "காலை 6:30 · 8:00 · மாலை 6:30" / "6:30 · 8:00 AM · 6:30 PM": the part of the day is written once per run.
+function fmtTimes(items: ScheduleItem[], t: Strings, lang: Lang): string {
+  const tok = items.map((x) => {
+    const [h, m] = x.time.split(':').map(Number);
+    const part = lang === 'en' ? (h < 12 ? 'AM' : 'PM') : h < 12 ? 'காலை' : h < 16 ? 'மதியம்' : h < 19 ? 'மாலை' : 'இரவு';
+    return { core: `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, '0')}`, part, novena: /novena/i.test(x.title.en || '') };
+  });
+  return tok.map((x, i) => {
+    const prev = tok[i - 1], next = tok[i + 1];
+    const extra = x.novena ? ` ${t.quick.novena}` : '';
+    if (lang === 'en') return `${x.core}${!next || next.part !== x.part || x.novena ? ` ${x.part}` : ''}${extra}`;
+    return `${!prev || prev.part !== x.part || prev.novena ? `${x.part} ` : ''}${x.core}${extra}`;
+  }).join(' · ');
 }

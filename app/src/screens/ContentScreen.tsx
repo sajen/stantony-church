@@ -160,7 +160,7 @@ function Timings() {
   const addDay = () => { setC({ ...c, schedule: { ...c.schedule, [free[0]]: [] } }); setOpen(free[0]); };
   const save = async () => {
     const days = Object.fromEntries(DAYS.map((d) => [d, (c.schedule[d] || []).slice().sort((a, b) => a.time.localeCompare(b.time))])) as Record<DayKey, Items>;
-    if (c.massSummary.some((m) => !hasText(m.label) || !hasText(m.times)) || DAYS.some((d) => days[d]!.some((x) => !x.time || !hasText(x.title)))) return setErr(A.errTimings);
+    if (DAYS.some((d) => days[d]!.some((x) => !x.time || !hasText(x.title)))) return setErr(A.errTimings);
     setBusy(true); setErr('');
     try {
       await saveTimings({ ...c, schedule: days });
@@ -195,20 +195,6 @@ function Timings() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-        {section('home', A.homeTimes, c.massSummary.map((m) => pick(m.label, lang)).join(' · '), () => (
-          <>
-            {c.massSummary.map((m, i) => {
-              const set = (patch: Partial<typeof m>) => setC({ ...c, massSummary: c.massSummary.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
-              return entry(i, () => setC({ ...c, massSummary: c.massSummary.filter((_, j) => j !== i) }), (
-                <>
-                  <LocalFields label={A.dayName} value={m.label} onChange={(label) => set({ label })} />
-                  <LocalFields label={A.times} value={m.times} onChange={(times) => set({ times })} />
-                </>
-              ));
-            })}
-            <Btn kind="plain" label={`+ ${A.add}`} onPress={() => setC({ ...c, massSummary: [...c.massSummary, { label: {}, times: {} }] })} />
-          </>
-        ))}
         {DAYS.map((d) => {
           const items = c.schedule[d] || [];
           const own = d !== 'sun' && d !== 'weekday';

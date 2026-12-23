@@ -13,6 +13,7 @@ const ta: Strings = {
   verseOfDay: 'இன்றைய இறைவார்த்தை',
   quick: { today: 'இன்றைய செபம்', novena: 'நவநாள்', donate: 'காணிக்கை' },
   massTimes: 'திருப்பலி நேரங்கள்',
+  weekdays: 'வார நாட்கள்',
   nextMass: 'அடுத்த திருப்பலி',
   nextToday: 'இன்று',
   nextTomorrow: 'நாளை',

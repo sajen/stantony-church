@@ -19,7 +19,7 @@ import { fill, pick } from '../i18n';
 import { useNewRequestCount } from '../firebase/requests';
 import { useAnnouncements } from '../firebase/announcements';
 import { fmtDate, fmtTime } from '../utils/dates';
-import { nextService, useNow } from '../utils/nextMass';
+import { nextService, timingRows, useNow } from '../utils/nextMass';
 import { TapImage } from '../components/TapImage';
 import { verseFor } from '../content/verses';
 import { IMG } from '../images';
@@ -142,14 +142,16 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
     </View>
   );
 
-  const massTimes = !!config?.massSummary?.length && (
+  // Built from the schedule, so it changes as soon as the parish office edits the timings.
+  const timings = timingRows(config?.schedule, t, lang);
+  const massTimes = timings.length > 0 && (
     <View style={wide ? { paddingTop: 28 } : { paddingHorizontal: 16, paddingTop: 18 }}>
       <SectionTitle>{t.massTimes}</SectionTitle>
       <Card style={{ overflow: 'hidden' }}>
-        {config.massSummary.map((m, i) => (
+        {timings.map((m, i) => (
           <View key={i} style={[s.row, i > 0 && s.rowBorder]}>
-            <Text style={[{ fontSize: 14, color: C.text }, sans(lang, 700)]}>{pick(m.label, lang)}</Text>
-            <Text style={[{ fontSize: 13, color: C.textMid, textAlign: 'right', flexShrink: 1 }, sans(lang)]}>{pick(m.times, lang)}</Text>
+            <Text style={[{ fontSize: 14, color: C.text }, sans(lang, 700)]}>{m.label}</Text>
+            <Text style={[{ fontSize: 13, color: C.textMid, textAlign: 'right', flexShrink: 1 }, sans(lang)]}>{m.times}</Text>
           </View>
         ))}
       </Card>
